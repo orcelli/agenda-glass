@@ -1,0 +1,731 @@
+/* =============================================================
+   styles.css — o visual do widget (Grafite, estilo Mica)
+   -------------------------------------------------------------
+   Vidro grafite quase opaco, sempre no modo escuro. Todas as
+   cores ficam nas variáveis do :root (as que começam com --).
+   ============================================================= */
+
+:root {
+  color-scheme: dark;
+  --fundo: rgba(32, 32, 38, 0.78);
+  --desfoque: blur(30px) saturate(120%);
+  --borda: rgba(255, 255, 255, 0.09);
+  --sombra: 0 8px 28px rgba(0, 0, 0, 0.4);
+  --raio-widget: 12px;
+  --raio-cartao: 8px;
+  --cartao: rgba(255, 255, 255, 0.05);
+  --cartao-borda: rgba(255, 255, 255, 0.06);
+  --cartao-destaque: rgba(255, 255, 255, 0.09);
+  --cartao-hover: rgba(255, 255, 255, 0.08);
+  --botao: rgba(255, 255, 255, 0.06);
+  --botao-hover: rgba(255, 255, 255, 0.12);
+  --botao-borda: rgba(255, 255, 255, 0.1);
+  --texto: #ececf1;
+  --texto-suave: rgba(236, 236, 241, 0.7);
+  --acento: #6aaeff;
+  --acento-fundo: rgba(106, 174, 255, 0.14);
+  --acento-hover: rgba(106, 174, 255, 0.24);
+  --alerta: #ff9a9a;
+  --rolagem: rgba(255, 255, 255, 0.18);
+  --fonte: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  padding: 24px; /* espaço transparente para a sombra (igual a MARGEM_SOMBRA no main.js) */
+  font-family: var(--fonte);
+  color: var(--texto);
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+/* ---------------- O "vidro" ---------------- */
+.widget {
+  position: relative;
+  width: 340px;
+  max-height: 520px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--raio-widget);
+  background: var(--fundo);
+  -webkit-backdrop-filter: var(--desfoque);
+  backdrop-filter: var(--desfoque);
+  border: 1px solid var(--borda);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+/* ---------------- Cabeçalho ---------------- */
+.cabecalho {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 14px 10px 16px;
+  flex: 0 0 auto;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.botao-icone {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--botao-borda);
+  border-radius: 6px;
+  background: var(--botao);
+  color: var(--texto);
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.botao-icone:hover {
+  background: var(--botao-hover);
+}
+
+.botao-icone:active {
+  transform: scale(0.94);
+}
+
+.botao-icone svg {
+  width: 16px;
+  height: 16px;
+}
+
+.botao-icone:focus-visible,
+.botao:focus-visible,
+.campo:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* Botão de fixar ligado: destaque em azul-vidro */
+.botao-icone[aria-pressed="true"] {
+  background: var(--acento-fundo);
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+/* ---------------- Lista (com rolagem suave) ---------------- */
+.conteudo {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  padding: 0 12px 12px;
+}
+
+.conteudo::-webkit-scrollbar {
+  width: 8px;
+}
+
+.conteudo::-webkit-scrollbar-thumb {
+  background: var(--rolagem);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.conteudo::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Animação de 150 ms ao trocar de tela ou atualizar */
+.conteudo.entrar {
+  animation: entrar 150ms ease-out;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conteudo.entrar {
+    animation: none;
+  }
+  .conteudo {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------------- Grupos de dia ---------------- */
+.grupo + .grupo {
+  margin-top: 10px;
+}
+
+.rotulo-dia {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 4px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+/* ---------------- Cartões de evento ---------------- */
+.cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 9px 12px 9px 16px;
+  border-radius: var(--raio-cartao);
+  background: var(--cartao);
+  border: 1px solid var(--cartao-borda);
+  overflow: hidden;
+  transition: background 150ms ease;
+}
+
+.cartao:hover {
+  background: var(--cartao-hover);
+  cursor: pointer;
+}
+
+.cartao:focus-visible,
+.tarefa-texto:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
+.cartao:last-child {
+  margin-bottom: 0;
+}
+
+.cartao .barra {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--acento);
+}
+
+.linha-horario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.horario {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.nome-evento {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cartao.encerrado {
+  opacity: 0.55;
+}
+
+/* O próximo evento ganha destaque */
+.cartao.destaque {
+  padding: 13px 14px 13px 18px;
+  background: var(--cartao-destaque);
+}
+
+.cartao.destaque .barra {
+  width: 5px;
+}
+
+.cartao.destaque .nome-evento {
+  font-size: 17px;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.selo-tempo {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--acento-fundo);
+  color: var(--acento);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------------- Estados: vazio, carregando, erro ---------------- */
+.aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 12px 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--texto-suave);
+  line-height: 1.45;
+}
+
+.botao {
+  padding: 7px 16px;
+  border: 1px solid var(--botao-borda);
+  border-radius: 8px;
+  background: var(--acento-fundo);
+  color: var(--acento);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.botao:hover {
+  background: var(--acento-hover);
+}
+
+.botao:active {
+  transform: scale(0.97);
+}
+
+/* ---------------- Formulário das chaves do Google ---------------- */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 4px 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--texto-suave);
+}
+
+.formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.campo {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--botao-borda);
+  border-radius: 8px;
+  background: var(--cartao-destaque);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 13px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.mensagem-erro {
+  margin: 0;
+  font-size: 12px;
+  color: var(--alerta);
+}
+
+/* ---------------- Passos da tela de chaves ---------------- */
+.intro-chaves {
+  color: var(--texto-suave);
+}
+
+.passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.botao-passo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--botao-borda);
+  border-radius: 8px;
+  background: var(--cartao);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.botao-passo:hover {
+  background: var(--cartao-hover);
+}
+
+.botao-passo:focus-visible,
+.link-guia:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.numero-passo {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--acento-fundo);
+  color: var(--acento);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.passo.feito .numero-passo {
+  background: var(--acento);
+  color: #0f1116;
+}
+
+.titulo-passo {
+  flex: 1 1 auto;
+}
+
+.seta-passo {
+  flex: 0 0 auto;
+  color: var(--acento);
+}
+
+.dica-passo {
+  margin: 3px 4px 2px 36px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--texto-suave);
+}
+
+.link-guia {
+  align-self: center;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--acento);
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* A tela de configuração pode ser mais alta, para caber sem rolar */
+.widget:has(.formulario) {
+  max-height: 820px;
+}
+
+/* Botões escondidos (ex.: na tela de configuração) */
+.botao-icone[hidden] {
+  display: none;
+}
+
+.linha-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.botao-secundario {
+  background: var(--botao);
+  color: var(--texto);
+}
+
+.botao-secundario:hover {
+  background: var(--botao-hover);
+}
+
+/* ---------------- Sininho (lembrete) ---------------- */
+.linha-direita {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.sino {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--texto-suave);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease, background 150ms ease;
+}
+
+.sino svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cartao:hover .sino,
+.cartao:focus-within .sino,
+.sino:focus-visible,
+.sino.ligado,
+.sino.aberto {
+  opacity: 1;
+}
+
+.sino:hover {
+  background: var(--botao-hover);
+  color: var(--texto);
+}
+
+.sino.ligado {
+  background: var(--acento-fundo);
+  color: var(--acento);
+}
+
+.sino:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
+.painel-lembrete {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: -2px 0 8px;
+  padding: 10px;
+  border: 1px solid var(--botao-borda);
+  border-radius: var(--raio-cartao);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.painel-titulo {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chips,
+.outro-tempo,
+.painel-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.chip {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--botao-borda);
+  border-radius: 999px;
+  background: var(--botao);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--botao-hover);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--acento-fundo);
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.chip-discreto {
+  background: transparent;
+  color: var(--texto-suave);
+}
+
+.campo-minutos {
+  width: 76px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.unidade {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.painel-nota {
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+
+/* ---------------- Blocos livres entre compromissos ---------------- */
+.livre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 6px 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: var(--raio-cartao);
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.livre-texto {
+  font-weight: 600;
+}
+
+.livre-horario {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.livre.passado {
+  opacity: 0.5;
+}
+
+/* ---------------- Tarefas ---------------- */
+.rotulo-atrasadas {
+  color: var(--alerta);
+}
+
+.tarefa {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  border-radius: var(--raio-cartao);
+  background: var(--cartao);
+  border: 1px solid var(--cartao-borda);
+  transition: opacity 150ms ease, background 150ms ease;
+}
+
+.tarefa:last-child {
+  margin-bottom: 0;
+}
+
+.tarefa.subtarefa {
+  margin-left: 18px;
+}
+
+.tarefa.concluindo {
+  opacity: 0.45;
+}
+
+.marcar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  padding: 0;
+  border: 1.5px solid var(--texto-suave);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.marcar svg {
+  width: 12px;
+  height: 12px;
+}
+
+.marcar:hover,
+.tarefa.concluindo .marcar {
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+.marcar:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.tarefa-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+.tarefa-texto[role="link"] {
+  cursor: pointer;
+}
+
+.tarefa-titulo {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.tarefa-meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.tarefa-meta.atrasada {
+  color: var(--alerta);
+}
+
+.aviso-tarefa {
+  margin: 0 4px 8px;
+}

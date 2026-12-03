@@ -1,0 +1,68 @@
+{
+  "name": "agenda-glass",
+  "productName": "Agenda Glass",
+  "version": "1.6.0",
+  "description": "A glassy Windows desktop widget for your Google Calendar and Google Tasks.",
+  "main": "main.js",
+  "author": "Orcelli",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "npm run guides && electron-builder --win dir --x64",
+    "guides": "node scripts/gerar-guias.js"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12",
+    "marked": "^15.0.12"
+  },
+  "build": {
+    "appId": "com.agendaglass.widget",
+    "productName": "Agenda Glass",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "calendar.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "assets/icone.ico",
+      "signAndEditExecutable": true
+    },
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "asar": false,
+    "extraFiles": [
+      {
+        "from": "LEIA-ME.html",
+        "to": "LEIA-ME.html"
+      },
+      {
+        "from": "README.html",
+        "to": "README.html"
+      }
+    ]
+  },
+  "homepage": "https://github.com/Orcelli/agenda-glass",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Orcelli/agenda-glass.git"
+  },
+  "keywords": [
+    "google-calendar",
+    "google-tasks",
+    "widget",
+    "windows",
+    "electron",
+    "desktop"
+  ]
+}

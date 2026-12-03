@@ -1,0 +1,131 @@
+# Agenda Glass
+
+**English** · [Português](README.pt-BR.md)
+
+A small, glassy desktop widget for **Windows 11** that shows your upcoming **Google Calendar** events and your **Google Tasks**, reminds you before events, and refreshes itself.
+
+<!-- telas -->
+![Agenda Glass: upcoming events, reminder panel and tasks](docs/images/screens-en.png)
+<!-- /telas -->
+
+## Features
+
+- **Upcoming events** for today and the next 14 days. The next one is highlighted ("In 25 min", "Now").
+- **Free time** between events ("Free · 1 h 30"), for gaps of 15 minutes or more.
+- **Click an event** to open it in Google Calendar.
+- **Create an event** with the **+** button or **Ctrl+Alt+N** from anywhere.
+- **Reminders**: click the **bell** on an event and pick 5, 10, 15, 30 min, 1 h or any time. You get a Windows notification.
+- **Tasks**: the ☑ button shows your Google Tasks (overdue, today, upcoming, no date). Click the circle to complete one.
+- **Pin** it on top of all windows, or let it sit on your desktop. Drag it anywhere; it remembers the spot.
+- Lives in the **system tray** (not the taskbar), **starts with Windows**, and refreshes every 3 minutes and after sleep.
+- **English and Portuguese**, following your Windows language (you can change it in the tray menu).
+- **Private by design**: your calendar is read-only, and your keys and login are stored encrypted on your PC. Nothing is sent anywhere except to Google.
+
+## Install
+
+You need Windows 10 or 11 (64-bit) and a Google account. The first setup takes about 15 minutes, and you only do it once.
+
+### 1. Download and open
+
+1. Download **[Agenda-Glass-Windows-x64.zip](https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-Windows-x64.zip)** (from the [Releases](https://github.com/Orcelli/agenda-glass/releases) page).
+2. Right-click the zip › **Extract All…** and choose a permanent folder, for example `C:\Apps`. Don't leave it in Downloads.
+3. Open the **Agenda Glass** folder and double-click **`Agenda Glass.exe`**.
+4. If Windows shows **"Windows protected your PC"**, click **More info** › **Run anyway**. This appears because the app is not code-signed (signing certificates are paid). It only happens once.
+
+The widget opens in the top-right corner of your screen and shows a **setup screen with 4 steps**.
+
+### 2. Create your free Google keys
+
+Google only lets an app read your calendar if it has its own keys. You create them yourself, for free, in your own Google account. Nobody else uses them.
+
+In the widget, each step is a button that opens the right Google Cloud page. Do them in order, signed in with the **same Google account as your calendar**:
+
+<!-- tela-config -->
+<img src="docs/images/setup-en.png" alt="Setup screen" width="300" align="right">
+<!-- /tela-config -->
+
+1. **Create the project and enable Calendar and Tasks.** Choose **Create project**, name it `Agenda Glass`, then click **Next** and **Enable**. (First time in Google Cloud? Accept the terms. No credit card is needed.)
+2. **Set up access.** Click **Get started** and fill in: App name `Agenda Glass` · User support email: yours · Audience: **External** · Contact email: yours. Accept the policy and click **Create**.
+3. **Allow your email.** On the **Audience** page, under **Test users**, click **+ Add users**, enter your Gmail address and **Save**. Skipping this causes *"Error 403: access_denied"*.
+4. **Create the keys.** Click **+ Create client** › Application type **Desktop app** › **Create**. Copy the **Client ID** and the **Client secret** into the widget and click **Save and connect**.
+
+> ⚠️ Google shows the client secret only once. Click **Download JSON** to keep a copy.
+
+<br clear="right">
+
+### 3. Allow access
+
+1. Your browser opens the Google sign-in page. Choose the same account.
+2. You will see **"Google hasn't verified this app"**. That's expected, because the app is yours. Click **Advanced** › **Go to Agenda Glass (unsafe)**.
+3. Leave **both boxes checked** (see your calendar, see and edit your tasks) and click **Continue**.
+4. When you see **"All set!"**, close the tab. Your events appear in the widget within seconds.
+
+> While your Google project is in **Testing** mode, Google asks you to sign in again **every 7 days**. The widget shows a **Connect** button; one click and you're back.
+
+## How to use
+
+| To… | Do this |
+|---|---|
+| Move the widget | Drag it by any empty area. |
+| Open an event | Click it. |
+| Create an event | **+** button or **Ctrl+Alt+N**. |
+| Set a reminder | Click the **bell** on an event and pick a time. |
+| See tasks | Click ☑. Click again to go back. |
+| Complete a task | Click the circle next to it. |
+| Keep it on top | Click the **pin**. |
+| Show or hide it | Click the tray icon (near the clock; you may need the **^** arrow). |
+| More options | Right-click the tray icon: refresh, reminders, start with Windows, language, Google account, quit. |
+
+**Reminder modes** (tray icon › **Reminders**): every event, only events you mark with the bell (default), or follow your Google Calendar reminders. A time set on an event's bell always wins.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| *"Error 403: access_denied"* in the browser | Add your Gmail under **Test users** (setup step 3), then click **Try again**. |
+| *"Error 401: invalid_client"* | The secret was pasted wrong. Tray icon › **Google account** › **Change Google Cloud keys** and paste again. |
+| *"The Google Calendar/Tasks API is not enabled"* | Click **Enable the API** in the widget, then **Enable** in Google Cloud. Wait a minute and click **Try again**. |
+| No notifications | Tray icon › **Reminders** › **Send a test notification**. If nothing shows, turn on notifications for Agenda Glass in **Windows Settings › System › Notifications** and check **Do not disturb**. |
+| A calendar is missing | In Google Calendar, make sure that calendar is checked under **My calendars**. |
+| The widget disappeared | Click its tray icon near the clock. |
+| Ctrl+Alt+N does nothing | Another app uses that shortcut. Use the **+** button. |
+
+**Start over:** quit from the tray, delete the folder `%APPDATA%\Agenda Glass` (paste it in the File Explorer address bar) and open the app again.
+
+**Update:** quit from the tray, download the new zip and extract it over the old folder, replacing the files. Your keys, login and settings are kept.
+
+**Uninstall:** uncheck **Start with Windows** in the tray menu, quit, then delete the app folder and `%APPDATA%\Agenda Glass`.
+
+## Privacy and security
+
+- The app talks **only to Google**, using your own keys. There is no server, no tracking, no analytics.
+- Calendar access is **read-only**. For tasks, it only marks as completed the one you click.
+- Your keys and Google login are encrypted with Windows (Electron `safeStorage`) in `%APPDATA%\Agenda Glass`.
+- Sign-in uses OAuth 2.0 with PKCE through your own browser. The app never sees your password.
+
+## Build from source
+
+Requires [Node.js](https://nodejs.org) LTS.
+
+```bash
+git clone https://github.com/Orcelli/agenda-glass.git
+cd agenda-glass
+npm install
+npm start          # run it
+npm run build      # build Windows app into dist/win-unpacked
+```
+
+Instead of pasting the keys in the widget, you can copy `.env.example` to `.env` and fill in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+| File | What it does |
+|---|---|
+| `main.js` | Window, tray menu, reminders, auto-start, shortcut. |
+| `calendar.js` | Google sign-in (OAuth + PKCE), encrypted storage, Calendar and Tasks API calls. |
+| `preload.js` | Safe bridge between the widget screen and the app. |
+| `renderer/` | The widget screen: `index.html`, `styles.css`, `app.js` and texts in `i18n.js`. |
+
+Built with [Electron](https://www.electronjs.org). Code comments are in Portuguese.
+
+## License
+
+[MIT](LICENSE). Not affiliated with Google. Google Calendar and Google Tasks are trademarks of Google LLC.
