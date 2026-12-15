@@ -18,6 +18,7 @@ li{margin:4px 0}`;
 function gerar(origem, destino, idioma) {
   let md = fs.readFileSync(path.join(raiz, origem), 'utf8');
   md = md
+    .replace(/<!-- download -->[\s\S]*?<!-- \/download -->\n?/g, '')
     .replace(/<!-- telas -->[\s\S]*?<!-- \/telas -->\n?/g, '')
     .replace(/<!-- tela-config -->[\s\S]*?<!-- \/tela-config -->\n?/g, '')
     .replace(/<br clear="right">\n?/g, '')

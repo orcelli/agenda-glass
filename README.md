@@ -4,8 +4,19 @@
 
 A small, glassy desktop widget for **Windows 11** that shows your upcoming **Google Calendar** events and your **Google Tasks**, reminds you before events, and refreshes itself.
 
+<!-- download -->
+<p>
+  <a href="https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-Windows-x64.zip"><img alt="Download for Windows" src="https://img.shields.io/badge/Download_for_Windows-x64_·_zip-2b6fd6?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/Orcelli/agenda-glass/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Orcelli/agenda-glass?style=for-the-badge&label=version&color=1b2233"></a>
+</p>
+
+**Download:** click the button above, or grab the latest zip from the [Releases](https://github.com/Orcelli/agenda-glass/releases) page (every version is there, with what changed). Then follow [Install](#install) below. Free and open source.
+<!-- /download -->
+
 <!-- telas -->
-![Agenda Glass: upcoming events, reminder panel and tasks](docs/images/screens-en.png)
+![Agenda Glass: upcoming events, creating an event and tasks](docs/images/screens-en.png)
+
+![Deleting an event with confirmation, editing a task and setting a reminder](docs/images/acoes-en.png)
 <!-- /telas -->
 
 ## Features

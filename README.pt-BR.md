@@ -4,8 +4,19 @@
 
 Um widget pequeno, com visual de vidro, para a área de trabalho do **Windows 11**. Ele mostra seus próximos compromissos do **Google Agenda** e suas tarefas do **Google Tasks**, avisa antes dos eventos e se atualiza sozinho.
 
+<!-- download -->
+<p>
+  <a href="https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-Windows-x64.zip"><img alt="Baixar para Windows" src="https://img.shields.io/badge/Baixar_para_Windows-x64_·_zip-2b6fd6?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/Orcelli/agenda-glass/releases/latest"><img alt="Versão mais recente" src="https://img.shields.io/github/v/release/Orcelli/agenda-glass?style=for-the-badge&label=vers%C3%A3o&color=1b2233"></a>
+</p>
+
+**Download:** clique no botão acima ou pegue o zip mais recente na página de [Releases](https://github.com/Orcelli/agenda-glass/releases) (todas as versões ficam lá, com o que mudou em cada uma). Depois siga a [Instalação](#instalação) aqui embaixo. Gratuito e de código aberto.
+<!-- /download -->
+
 <!-- telas -->
-![Agenda Glass: próximos compromissos, painel de lembrete e tarefas](docs/images/screens-pt.png)
+![Agenda Glass: próximos compromissos, criar evento e tarefas](docs/images/screens-pt.png)
+
+![Excluir um evento com confirmação, editar uma tarefa e escolher um lembrete](docs/images/acoes-pt.png)
 <!-- /telas -->
 
 ## O que ele faz

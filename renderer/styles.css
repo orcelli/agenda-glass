@@ -72,7 +72,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding: 14px 14px 10px 16px;
   flex: 0 0 auto;
 }
@@ -137,6 +137,7 @@ body {
 
 /* Fixar: discreto, sem fundo (o destaque do cabeçalho é o botão de tarefas) */
 .botao-discreto {
+  width: 22px;
   border-color: transparent;
   background: transparent;
   color: var(--texto-suave);
@@ -150,9 +151,9 @@ body {
 .botao-tarefas {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 28px;
-  padding: 0 10px 0 8px;
+  padding: 0 9px 0 7px;
   border: 1px solid rgba(106, 174, 255, 0.45);
   border-radius: 999px;
   background: var(--acento-fundo);
