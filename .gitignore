@@ -4,3 +4,5 @@ dist/
 *.log
 README.html
 LEIA-ME.html
+app/
+.claude/launch.json

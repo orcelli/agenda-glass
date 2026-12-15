@@ -1,7 +1,7 @@
 {
   "name": "agenda-glass",
   "productName": "Agenda Glass",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "A glassy Windows desktop widget for your Google Calendar and Google Tasks.",
   "main": "main.js",
   "author": "Orcelli",
@@ -10,7 +10,9 @@
   "scripts": {
     "start": "electron .",
     "build": "npm run guides && electron-builder --win dir --x64",
-    "guides": "node scripts/gerar-guias.js"
+    "guides": "node scripts/gerar-guias.js",
+    "instalar": "npm run build && node scripts/instalar.js",
+    "atualizar": "node scripts/instalar.js --codigo"
   },
   "devDependencies": {
     "electron": "^37.2.0",
