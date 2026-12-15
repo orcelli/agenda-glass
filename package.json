@@ -12,7 +12,8 @@
     "build": "npm run guides && electron-builder --win dir --x64",
     "guides": "node scripts/gerar-guias.js",
     "instalar": "npm run build && node scripts/instalar.js",
-    "atualizar": "node scripts/instalar.js --codigo"
+    "atualizar": "node scripts/instalar.js --codigo",
+    "site": "npm run guides && node scripts/montar-site.js"
   },
   "devDependencies": {
     "electron": "^37.2.0",

@@ -6,3 +6,6 @@ README.html
 LEIA-ME.html
 app/
 .claude/launch.json
+site-dist/
+site/downloads.json
+.vercel/
