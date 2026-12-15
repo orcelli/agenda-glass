@@ -40,7 +40,6 @@ const LINKS = {
   acesso: 'https://console.developers.google.com/auth/branding',
   publicar: 'https://console.developers.google.com/auth/audience',
   chaves: 'https://console.developers.google.com/auth/clients',
-  'criar-evento': 'https://calendar.google.com/calendar/r/eventedit',
   agenda: 'https://calendar.google.com/calendar/r',
 };
 
@@ -60,8 +59,10 @@ let sessaoDeLogin = 0;
 let t = I18N.tradutor('en'); // trocado em iniciar(), conforme o idioma
 
 // Estado que a tela recebe para se desenhar
-let estado = { status: 'carregando', erro: null, eventos: [], atualizadoEm: null };
-let estadoTarefas = { status: 'carregando', erro: null, tarefas: [] };
+let estado = {
+  status: 'carregando', erro: null, eventos: [], atualizadoEm: null, calendarios: [], podeEditar: false,
+};
+let estadoTarefas = { status: 'carregando', erro: null, tarefas: [], listas: [] };
 
 // ---------------- Configurações salvas ----------------
 function arquivoDeConfiguracoes() {
@@ -231,6 +232,14 @@ function mostrarJanela() {
   janela.show();
 }
 
+// Mostra o widget já com o formulário de novo evento aberto (e com foco, para digitar)
+function abrirNovoEvento() {
+  if (!janela || janela.isDestroyed()) return;
+  mostrarJanela();
+  janela.focus();
+  enviar('popup:novo-evento');
+}
+
 function alternarJanela() {
   if (!janela || janela.isDestroyed()) return;
   if (janela.isVisible()) janela.hide();
@@ -354,7 +363,7 @@ function atualizarMenuDaBandeja() {
   const l = lembretes();
   bandeja.setContextMenu(Menu.buildFromTemplate([
     { label: t('menu.mostrar'), click: alternarJanela },
-    { label: t('menu.criar'), accelerator: ATALHO_CRIAR, click: () => abrirLink('criar-evento') },
+    { label: t('menu.criar'), accelerator: ATALHO_CRIAR, click: abrirNovoEvento },
     { label: t('menu.atualizar'), click: () => atualizarTudo() },
     { type: 'separator' },
     {
@@ -413,7 +422,7 @@ function sair() {
 
 // ---------------- Atalho ----------------
 function registrarAtalhos() {
-  for (const [atalho, acao] of [[ATALHO_CRIAR, () => abrirLink('criar-evento')]]) {
+  for (const [atalho, acao] of [[ATALHO_CRIAR, abrirNovoEvento]]) {
     try {
       if (!globalShortcut.register(atalho, acao)) {
         console.warn(`O atalho ${atalho} já é usado por outro programa.`);
@@ -549,7 +558,14 @@ async function atualizarAgenda() {
 
   try {
     const eventos = await cliente.buscarEventos();
-    definirEstado({ status: 'ok', erro: null, eventos, atualizadoEm: Date.now() });
+    definirEstado({
+      status: 'ok',
+      erro: null,
+      eventos,
+      atualizadoEm: Date.now(),
+      calendarios: cliente.calendariosEditaveis,
+      podeEditar: cliente.temEdicaoDaAgenda(),
+    });
     limparLembretesAntigos(eventos);
     verificarLembretes();
   } catch (erro) {
@@ -579,7 +595,7 @@ async function atualizarTarefas() {
   if (estadoTarefas.status !== 'ok') definirEstadoTarefas({ status: 'carregando', erro: null });
   try {
     const tarefas = await cliente.buscarTarefas();
-    definirEstadoTarefas({ status: 'ok', erro: null, tarefas });
+    definirEstadoTarefas({ status: 'ok', erro: null, tarefas, listas: cliente.listasDeTarefas });
   } catch (erro) {
     console.error('Falha ao buscar as tarefas:', erro.message);
     if (estadoTarefas.status === 'ok' && erro.tipo === 'rede') return;
@@ -609,6 +625,124 @@ async function concluirTarefa(listaId, tarefaId) {
     console.error('Falha ao concluir a tarefa:', erro.message);
     return { ok: false };
   }
+}
+
+// ---------------- Criar, editar e excluir (pedidos da tela) ----------------
+const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
+const HORA_VALIDA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function texto(valor, limite) {
+  return typeof valor === 'string' ? valor.trim().slice(0, limite) : '';
+}
+
+// Transforma o erro do Google numa resposta simples para a tela
+function respostaDeErro(erro, acao) {
+  console.error(`Falha ao ${acao}:`, erro && erro.message);
+  const tipo = erro && erro.tipo;
+  if (['escopo', 'rede', 'api', 'sem-acesso'].includes(tipo)) return { ok: false, erro: tipo };
+  if (tipo === 'autorizacao') {
+    definirEstado({ status: 'erro', erro: 'conectar', eventos: [] });
+    return { ok: false, erro: 'escopo' };
+  }
+  return { ok: false, erro: 'geral' };
+}
+
+async function criarEvento(dados = {}) {
+  if (!cliente || !cliente.temAutorizacao()) return { ok: false, erro: 'escopo' };
+  const titulo = texto(dados.titulo, 1000);
+  const diaInteiro = dados.diaInteiro === true;
+  const data = texto(dados.data, 10);
+  const dataFim = texto(dados.dataFim, 10) || data;
+  const horaInicio = texto(dados.horaInicio, 5);
+  const horaFim = texto(dados.horaFim, 5);
+  const calendarioId = texto(dados.calendarioId, 500);
+  const descricao = texto(dados.descricao, 8000);
+
+  if (!titulo || !DATA_VALIDA.test(data) || !DATA_VALIDA.test(dataFim)) return { ok: false, erro: 'invalido' };
+  if (!diaInteiro && (!HORA_VALIDA.test(horaInicio) || !HORA_VALIDA.test(horaFim))) return { ok: false, erro: 'invalido' };
+  const inicio = `${data}T${diaInteiro ? '00:00' : horaInicio}`;
+  const fim = `${dataFim}T${diaInteiro ? '00:00' : horaFim}`;
+  if (diaInteiro ? fim < inicio : fim <= inicio) return { ok: false, erro: 'fim-antes' };
+  const calendarios = cliente.calendariosEditaveis || [];
+  if (calendarioId && !calendarios.some((c) => c.id === calendarioId)) return { ok: false, erro: 'invalido' };
+
+  try {
+    await cliente.criarEvento({
+      titulo, diaInteiro, data, dataFim, horaInicio, horaFim, descricao,
+      calendarioId: calendarioId || (calendarios[0] && calendarios[0].id) || 'primary',
+    });
+  } catch (erro) {
+    return respostaDeErro(erro, 'criar o evento');
+  }
+  await atualizarAgenda();
+  return { ok: true };
+}
+
+async function excluirEvento(id) {
+  const ev = (estado.eventos || []).find((e) => e.id === id);
+  if (!cliente || !ev) return { ok: false, erro: 'geral' };
+  if (!ev.editavel) return { ok: false, erro: 'sem-acesso' };
+  try {
+    await cliente.excluirEvento(ev.calendarioId, ev.eventoId);
+  } catch (erro) {
+    return respostaDeErro(erro, 'excluir o evento');
+  }
+  definirEstado({ eventos: estado.eventos.filter((e) => e.id !== id) });
+  atualizarAgenda();
+  return { ok: true };
+}
+
+function dadosDaTarefa(dados = {}) {
+  const titulo = texto(dados.titulo, 1024);
+  const notas = texto(dados.notas, 8000);
+  const prazo = texto(dados.prazo, 10) || null;
+  if (!titulo || (prazo && !DATA_VALIDA.test(prazo))) return null;
+  return { titulo, notas, prazo };
+}
+
+async function criarTarefa(listaId, dados) {
+  const tarefa = dadosDaTarefa(dados);
+  if (!cliente || !tarefa) return { ok: false, erro: 'invalido' };
+  const listas = estadoTarefas.listas || [];
+  const lista = listas.find((l) => l.id === listaId) || listas[0];
+  if (!lista) return { ok: false, erro: 'geral' };
+  try {
+    await cliente.criarTarefa(lista.id, tarefa);
+  } catch (erro) {
+    return respostaDeErro(erro, 'criar a tarefa');
+  }
+  await atualizarTarefas();
+  return { ok: true };
+}
+
+async function editarTarefa(listaId, tarefaId, dados) {
+  const tarefa = dadosDaTarefa(dados);
+  const existe = estadoTarefas.tarefas.some((x) => x.id === tarefaId && x.listaId === listaId);
+  if (!cliente || !tarefa || !existe) return { ok: false, erro: 'invalido' };
+  try {
+    await cliente.editarTarefa(listaId, tarefaId, tarefa);
+  } catch (erro) {
+    return respostaDeErro(erro, 'editar a tarefa');
+  }
+  definirEstadoTarefas({
+    tarefas: estadoTarefas.tarefas.map((x) => (x.id === tarefaId ? { ...x, ...tarefa } : x)),
+  });
+  atualizarTarefas();
+  return { ok: true };
+}
+
+async function excluirTarefa(listaId, tarefaId) {
+  const existe = estadoTarefas.tarefas.some((x) => x.id === tarefaId && x.listaId === listaId);
+  if (!cliente || !existe) return { ok: false, erro: 'geral' };
+  try {
+    await cliente.excluirTarefa(listaId, tarefaId);
+  } catch (erro) {
+    return respostaDeErro(erro, 'excluir a tarefa');
+  }
+  // Subtarefas somem junto com a tarefa principal no Google
+  definirEstadoTarefas({ tarefas: estadoTarefas.tarefas.filter((x) => x.id !== tarefaId && x.pai !== tarefaId) });
+  atualizarTarefas();
+  return { ok: true };
 }
 
 function iniciarAgenda() {
@@ -758,6 +892,11 @@ function registrarCanais() {
   ipcMain.on('agenda:cancelar', () => cancelarConexao());
   ipcMain.on('tarefas:atualizar', () => atualizarTarefas());
   ipcMain.handle('tarefa:concluir', (_evento, listaId, tarefaId) => concluirTarefa(listaId, tarefaId));
+  ipcMain.handle('tarefa:criar', (_evento, listaId, dados) => criarTarefa(String(listaId), dados));
+  ipcMain.handle('tarefa:editar', (_evento, listaId, tarefaId, dados) => editarTarefa(String(listaId), String(tarefaId), dados));
+  ipcMain.handle('tarefa:excluir', (_evento, listaId, tarefaId) => excluirTarefa(String(listaId), String(tarefaId)));
+  ipcMain.handle('evento:criar', (_evento, dados) => criarEvento(dados));
+  ipcMain.handle('evento:excluir', (_evento, id) => excluirEvento(String(id)));
   ipcMain.on('tarefa:abrir', (_evento, tarefaId) => {
     const tarefa = estadoTarefas.tarefas.find((t) => t.id === tarefaId);
     if (tarefa && tarefa.link) abrirEnderecoDoGoogle(tarefa.link);

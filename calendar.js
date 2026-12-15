@@ -8,9 +8,8 @@
 //   3. Guarda o token CRIPTOGRAFADO com o safeStorage do Electron
 //      (no Windows ele usa a proteção da sua conta de usuário)
 //   4. Busca os eventos de todos os calendários visíveis
-//   5. Busca e conclui tarefas do Google Tasks
-// A agenda é SOMENTE LEITURA: o widget nunca altera seus eventos.
-// Nas tarefas, ele só marca como concluída a que você clicar.
+//   5. Cria e exclui eventos (só quando você pede, pelo widget)
+//   6. Busca, cria, edita, conclui e exclui tarefas do Google Tasks
 // =============================================================
 'use strict';
 
@@ -21,6 +20,8 @@ const path = require('path');
 const { net, safeStorage } = require('electron');
 
 const ESCOPO_AGENDA = 'https://www.googleapis.com/auth/calendar.readonly';
+// Permite criar e excluir eventos (logins antigos, só de leitura, não têm)
+const ESCOPO_EVENTOS = 'https://www.googleapis.com/auth/calendar.events';
 const ESCOPO_TAREFAS = 'https://www.googleapis.com/auth/tasks';
 const URL_AUTORIZACAO = 'https://accounts.google.com/o/oauth2/v2/auth';
 const URL_TOKEN = 'https://oauth2.googleapis.com/token';
@@ -275,6 +276,16 @@ class CofreDoToken {
   }
 }
 
+// Você pode criar/excluir eventos neste calendário?
+function podeEditar(calendario) {
+  return calendario.accessRole === 'owner' || calendario.accessRole === 'writer';
+}
+
+// O Google Tasks guarda o prazo como meia-noite UTC da data
+function prazoParaApi(data) {
+  return data ? `${data}T00:00:00.000Z` : null;
+}
+
 // -------------------------------------------------------------
 // Cliente do Google Calendar
 // -------------------------------------------------------------
@@ -286,6 +297,8 @@ class ClienteAgenda {
     this.token = this.cofre.ler();
     this.cores = null;
     this.urlDeLogin = null;
+    this.calendariosEditaveis = [];
+    this.listasDeTarefas = [];
   }
 
   temAutorizacao() {
@@ -295,6 +308,12 @@ class ClienteAgenda {
   // As tarefas exigem uma permissão a mais (logins antigos não têm)
   temTarefas() {
     return this.temAutorizacao() && String(this.token.escopos || '').includes(ESCOPO_TAREFAS);
+  }
+
+  // Criar e excluir eventos exige a permissão de edição da agenda
+  temEdicaoDaAgenda() {
+    return this.temAutorizacao()
+      && String(this.token.escopos || '').split(/\s+/).includes(ESCOPO_EVENTOS);
   }
 
   desconectar() {
@@ -331,7 +350,7 @@ class ClienteAgenda {
       client_id: this.clientId,
       redirect_uri: enderecoRetorno,
       response_type: 'code',
-      scope: `${ESCOPO_AGENDA} ${ESCOPO_TAREFAS}`,
+      scope: `${ESCOPO_AGENDA} ${ESCOPO_EVENTOS} ${ESCOPO_TAREFAS}`,
       access_type: 'offline',
       include_granted_scopes: 'true',
       prompt: 'consent',
@@ -466,7 +485,7 @@ class ClienteAgenda {
       if (resposta.status === 403 && /insufficient|SCOPE_INSUFFICIENT/i.test(texto)) {
         throw new ErroAgenda('escopo', `Sem permissão (${servico})`, { servico });
       }
-      throw new ErroAgenda('geral', `HTTP ${resposta.status}`, { servico });
+      throw new ErroAgenda('geral', `HTTP ${resposta.status}`, { servico, status: resposta.status });
     }
     if (resposta.status === 204) return {};
     return resposta.json();
@@ -513,6 +532,17 @@ class ClienteAgenda {
     // "Visíveis" = calendários marcados na lista lateral do Google Agenda
     let calendarios = lista.filter((c) => c.selected && !c.hidden && !c.deleted);
     if (!calendarios.length) calendarios = lista.filter((c) => c.primary);
+
+    // Calendários onde você pode criar eventos (o principal vem primeiro)
+    this.calendariosEditaveis = lista
+      .filter((c) => podeEditar(c) && !c.deleted && (c.primary || (c.selected && !c.hidden)))
+      .sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)))
+      .map((c) => ({
+        id: c.id,
+        nome: c.summaryOverride || c.summary || c.id,
+        cor: c.backgroundColor || null,
+        principal: Boolean(c.primary),
+      }));
 
     const parametros = {
       timeMin: inicioDoDia(inicio).toISOString(),
@@ -561,6 +591,10 @@ class ClienteAgenda {
           .map((r) => Number(r.minutes)))];
         eventos.push({
           id: `${calendario.id}|${ev.id}`,
+          calendarioId: calendario.id,
+          eventoId: ev.id,
+          editavel: podeEditar(calendario),
+          recorrente: Boolean(ev.recurringEventId),
           titulo: (ev.summary || '').trim() || traduzir('sem-titulo'),
           diaInteiro: Boolean(ev.start.date),
           inicio: inicioEv,
@@ -581,6 +615,39 @@ class ClienteAgenda {
     return eventos;
   }
 
+  // Cria um evento. dados: { titulo, calendarioId, diaInteiro, data, horaInicio, horaFim, dataFim? }
+  // (datas 'AAAA-MM-DD', horas 'HH:MM', no fuso do computador)
+  async criarEvento(dados) {
+    if (!this.temEdicaoDaAgenda()) throw new ErroAgenda('escopo', 'Sem permissão para criar eventos');
+    const corpo = { summary: dados.titulo };
+    if (dados.descricao) corpo.description = dados.descricao;
+    if (dados.diaInteiro) {
+      // Na API, a data final de um evento de dia inteiro é exclusiva
+      corpo.start = { date: dados.data };
+      corpo.end = { date: adicionarDias(dados.dataFim || dados.data, 1) };
+    } else {
+      corpo.start = { dateTime: `${dados.data}T${dados.horaInicio}:00`, timeZone: FUSO };
+      corpo.end = { dateTime: `${dados.dataFim || dados.data}T${dados.horaFim}:00`, timeZone: FUSO };
+    }
+    const calendario = encodeURIComponent(dados.calendarioId || 'primary');
+    return this._chamar(`${URL_API}/calendars/${calendario}/events`, { metodo: 'POST', corpo });
+  }
+
+  // Exclui um evento (num evento que se repete, só esta ocorrência)
+  async excluirEvento(calendarioId, eventoId) {
+    if (!this.temEdicaoDaAgenda()) throw new ErroAgenda('escopo', 'Sem permissão para excluir eventos');
+    try {
+      await this._chamar(
+        `${URL_API}/calendars/${encodeURIComponent(calendarioId)}/events/${encodeURIComponent(eventoId)}`,
+        { metodo: 'DELETE' },
+      );
+    } catch (erro) {
+      if (erro.status === 404 || erro.status === 410) return; // já tinha sido excluído
+      if (erro.status === 403) throw new ErroAgenda('sem-acesso', 'Sem permissão neste calendário');
+      throw erro;
+    }
+  }
+
   // ---------------- Google Tasks ----------------
   async _tarefas(caminho, parametros, opcoes = {}) {
     const consulta = parametros ? `?${new URLSearchParams(parametros)}` : '';
@@ -598,6 +665,7 @@ class ClienteAgenda {
       pagina = dados.nextPageToken;
       if (!pagina) break;
     }
+    this.listasDeTarefas = listas.map((l) => ({ id: l.id, titulo: l.title || '' }));
 
     const tarefas = [];
     for (const lista of listas) {
@@ -618,8 +686,10 @@ class ClienteAgenda {
             listaId: lista.id,
             lista: lista.title || '',
             titulo,
+            notas: typeof t.notes === 'string' ? t.notes : '',
             prazo: typeof t.due === 'string' ? t.due.slice(0, 10) : null, // a data vem como meia-noite UTC
             subtarefa: Boolean(t.parent),
+            pai: t.parent || null,
             posicao: t.position || '',
             link: typeof t.webViewLink === 'string' ? t.webViewLink : null,
           });
@@ -638,6 +708,34 @@ class ClienteAgenda {
       null,
       { metodo: 'PATCH', corpo: { status: 'completed' } },
     );
+  }
+
+  _caminhoTarefa(listaId, tarefaId) {
+    return `/lists/${encodeURIComponent(listaId)}/tasks${tarefaId ? `/${encodeURIComponent(tarefaId)}` : ''}`;
+  }
+
+  // dados: { titulo, notas, prazo ('AAAA-MM-DD' ou null) }
+  async criarTarefa(listaId, dados) {
+    if (!this.temTarefas()) throw new ErroAgenda('escopo', 'Sem permissão para tarefas', { servico: 'tarefas' });
+    const corpo = { title: dados.titulo, notes: dados.notas || '' };
+    if (dados.prazo) corpo.due = prazoParaApi(dados.prazo);
+    return this._tarefas(this._caminhoTarefa(listaId), null, { metodo: 'POST', corpo });
+  }
+
+  async editarTarefa(listaId, tarefaId, dados) {
+    if (!this.temTarefas()) throw new ErroAgenda('escopo', 'Sem permissão para tarefas', { servico: 'tarefas' });
+    const corpo = { title: dados.titulo, notes: dados.notas || '', due: prazoParaApi(dados.prazo) };
+    return this._tarefas(this._caminhoTarefa(listaId, tarefaId), null, { metodo: 'PATCH', corpo });
+  }
+
+  async excluirTarefa(listaId, tarefaId) {
+    if (!this.temTarefas()) throw new ErroAgenda('escopo', 'Sem permissão para tarefas', { servico: 'tarefas' });
+    try {
+      await this._tarefas(this._caminhoTarefa(listaId, tarefaId), null, { metodo: 'DELETE' });
+    } catch (erro) {
+      if (erro.status === 404 || erro.status === 410) return; // já tinha sido excluída
+      throw erro;
+    }
   }
 }
 

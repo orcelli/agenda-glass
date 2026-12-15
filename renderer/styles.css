@@ -135,6 +135,58 @@ body {
   color: var(--acento);
 }
 
+/* Fixar: discreto, sem fundo (o destaque do cabeçalho é o botão de tarefas) */
+.botao-discreto {
+  border-color: transparent;
+  background: transparent;
+  color: var(--texto-suave);
+}
+
+.botao-discreto:hover {
+  color: var(--texto);
+}
+
+/* Botão de tarefas: pílula azul com ícone + nome, o mais visível do cabeçalho */
+.botao-tarefas {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 1px solid rgba(106, 174, 255, 0.45);
+  border-radius: 999px;
+  background: var(--acento-fundo);
+  color: var(--acento);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.botao-tarefas:hover {
+  background: var(--acento-hover);
+}
+
+.botao-tarefas:active {
+  transform: scale(0.96);
+}
+
+.botao-tarefas:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.botao-tarefas svg {
+  width: 15px;
+  height: 15px;
+}
+
+.botao-tarefas[hidden] {
+  display: none;
+}
+
 /* ---------------- Lista (com rolagem suave) ---------------- */
 .conteudo {
   position: relative;
@@ -728,4 +780,228 @@ body {
 
 .aviso-tarefa {
   margin: 0 4px 8px;
+}
+
+/* ---------------- Excluir (lixeira + confirmação) ---------------- */
+.lixeira {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.lixeira svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cartao:hover .lixeira,
+.cartao:focus-within .lixeira,
+.tarefa:hover .lixeira,
+.tarefa:focus-within .lixeira,
+.lixeira:focus-visible,
+.lixeira.aberto {
+  opacity: 1;
+}
+
+.lixeira:hover,
+.lixeira.aberto {
+  background: rgba(255, 154, 154, 0.14);
+  color: var(--alerta);
+}
+
+.lixeira:focus-visible {
+  outline: 2px solid var(--alerta);
+  outline-offset: 1px;
+}
+
+.tarefa .lixeira {
+  margin: -1px -2px 0 0;
+}
+
+.confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -2px 0 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 154, 154, 0.35);
+  border-radius: var(--raio-cartao);
+  background: rgba(255, 154, 154, 0.07);
+}
+
+.confirmar-pergunta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.confirmar-titulo {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.confirmar .linha-botoes {
+  margin-top: 4px;
+}
+
+.linha-botoes-direita {
+  justify-content: flex-end;
+}
+
+.botao-perigo {
+  border-color: rgba(255, 154, 154, 0.4);
+  background: rgba(255, 154, 154, 0.16);
+  color: var(--alerta);
+}
+
+.botao-perigo:hover {
+  background: rgba(255, 154, 154, 0.28);
+}
+
+.botao:disabled,
+.botao-perigo:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.erro-acao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.erro-acao .mensagem-erro {
+  line-height: 1.45;
+}
+
+/* ---------------- Popups (novo evento, tarefas) ---------------- */
+.conteudo[hidden] {
+  display: none;
+}
+
+.widget:has(.popup-form) {
+  max-height: 680px;
+}
+
+.popup-form {
+  gap: 12px;
+  padding: 2px 4px 4px;
+}
+
+.popup-form .rotulo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.nome-campo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.linha-campos {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.linha-campos[hidden] {
+  display: none;
+}
+
+.linha-campos .cresce {
+  flex: 1 1 0;
+}
+
+.popup-form .campo {
+  height: 34px;
+  border-color: var(--botao-borda);
+  background: rgba(255, 255, 255, 0.07);
+  font-variant-numeric: tabular-nums;
+}
+
+.popup-form .campo:focus {
+  border-color: var(--acento);
+  outline: none;
+}
+
+.popup-form textarea.campo {
+  height: auto;
+  min-height: 56px;
+  resize: none;
+  line-height: 1.4;
+}
+
+.popup-form select.campo {
+  cursor: pointer;
+}
+
+.popup-form select.campo option {
+  background: #26262c;
+  color: var(--texto);
+}
+
+.campo::placeholder {
+  color: rgba(236, 236, 241, 0.38);
+}
+
+.campo::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+/* "Dia inteiro": caixinha de marcar ao lado da data */
+.popup-form .caixa-marcar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.caixa-marcar input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--acento);
+  cursor: pointer;
+}
+
+.linha-campos .chip {
+  flex: 0 0 auto;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.linha-campos .chip[hidden] {
+  display: none;
+}
+
+.rodape-popup {
+  margin-top: 2px;
+}
+
+.link-esquerda {
+  margin-right: auto;
+  padding-left: 0;
 }

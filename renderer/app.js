@@ -269,6 +269,9 @@ function organizarTarefas(tarefas, hoje) {
 if (typeof document !== 'undefined' && window.agenda) {
   const ICONE_SINO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1.2 1.2H2.8z"/><path d="M6.6 14.2a1.5 1.5 0 0 0 2.8 0"/></svg>';
   const ICONE_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.4 6.8 11 12 5.4"/></svg>';
+  const ICONE_LIXEIRA = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.3h10.4"/><path d="M6.3 4.3V3h3.4v1.3"/><path d="M4.2 4.3l.6 8.4c.1.8.6 1.3 1.4 1.3h3.6c.8 0 1.3-.5 1.4-1.3l.6-8.4"/><path d="M6.8 7v4.2M9.2 7v4.2"/></svg>';
+  const ICONE_TAREFAS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3"/><path d="M5.5 8.2 7.2 9.9 10.6 6.3"/></svg>';
+  const ICONE_AGENDA = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.2" width="11" height="10.3" rx="2.4"/><path d="M2.5 6.6h11M5.5 2v2.4M10.5 2v2.4"/></svg>';
 
   const elementos = {
     widget: document.getElementById('widget'),
@@ -277,15 +280,19 @@ if (typeof document !== 'undefined' && window.agenda) {
     criarEvento: document.getElementById('botao-criar'),
     tarefas: document.getElementById('botao-tarefas'),
     conteudo: document.getElementById('conteudo'),
+    popup: document.getElementById('popup'),
   };
 
   let modo = 'agenda'; // 'agenda' ou 'tarefas'
-  let estado = { status: 'carregando', erro: null, eventos: [] };
-  let estadoTarefas = { status: 'carregando', erro: null, tarefas: [] };
+  let estado = { status: 'carregando', erro: null, eventos: [], calendarios: [], podeEditar: false };
+  let estadoTarefas = { status: 'carregando', erro: null, tarefas: [], listas: [] };
   let lembretes = { ativo: false, modo: 'marcados', padrao: 10, porEvento: {}, presets: [5, 10, 15, 30, 60] };
   let lembreteAberto = null; // id do evento com o painel do sininho aberto
   const concluindo = new Set(); // tarefas sendo concluídas agora
   let erroTarefa = null;
+  let popup = null; // null, { tipo: 'evento' } ou { tipo: 'tarefa', tarefa? }
+  let confirmando = null; // { tipo: 'evento' | 'tarefa', id, erro? }: pedido de exclusão aberto
+  const excluindo = new Set(); // ids sendo excluídos agora
   let assinaturaAnterior = '';
   let telaAnterior = '';
   let acabouDeArrastar = false;
@@ -390,6 +397,7 @@ if (typeof document !== 'undefined' && window.agenda) {
     const direita = criar('div', 'linha-direita');
     if (selo) direita.append(criar('span', 'selo-tempo', selo));
     if (lembretes.ativo && !ev.diaInteiro && !encerrado) direita.append(criarSino(ev));
+    if (ev.editavel && !encerrado) direita.append(criarLixeira('evento', ev.id, ev.titulo));
     linha.append(direita);
 
     cartao.append(barra, linha, criar('div', 'nome-evento', ev.titulo));
@@ -469,6 +477,9 @@ if (typeof document !== 'undefined' && window.agenda) {
       const ev = item.ev;
       bloco.append(criarCartao(ev, opcoes(ev)));
       if (lembreteAberto === ev.id) bloco.append(criarPainelLembrete(ev));
+      if (confirmando && confirmando.tipo === 'evento' && confirmando.id === ev.id) {
+        bloco.append(criarConfirmacaoEvento(ev));
+      }
     }
   }
 
@@ -525,7 +536,12 @@ if (typeof document !== 'undefined' && window.agenda) {
     for (const grupo of grupos) {
       const bloco = criar('div', 'grupo');
       bloco.append(criar('div', `rotulo-dia${grupo.atrasadas ? ' rotulo-atrasadas' : ''}`, grupo.titulo));
-      for (const t of grupo.itens) bloco.append(criarTarefa(t, hoje, variasListas));
+      for (const tf of grupo.itens) {
+        bloco.append(criarTarefa(tf, hoje, variasListas));
+        if (confirmando && confirmando.tipo === 'tarefa' && confirmando.id === tf.id) {
+          bloco.append(criarConfirmacaoTarefa(tf));
+        }
+      }
       partes.push(bloco);
     }
     return partes;
@@ -555,13 +571,115 @@ if (typeof document !== 'undefined' && window.agenda) {
       if (tf.prazo && tf.prazo < hoje) meta.classList.add('atrasada');
       texto.append(meta);
     }
-    if (tf.link) {
-      item.title = t('tarefas.dica');
-      tornarClicavel(texto, t('tarefas.rotulo', { titulo: tf.titulo }), () => window.agenda.abrirTarefa(tf.id));
-    }
+    item.title = t('tarefas.dica');
+    tornarClicavel(texto, t('tarefas.rotulo', { titulo: tf.titulo }), () => abrirPopup({ tipo: 'tarefa', tarefa: tf }));
 
-    item.append(marcar, texto);
+    item.append(marcar, texto, criarLixeira('tarefa', tf.id, tf.titulo));
     return item;
+  }
+
+  // ---------- Excluir (com confirmação) ----------
+  function criarLixeira(tipo, id, titulo) {
+    const aberto = Boolean(confirmando && confirmando.tipo === tipo && confirmando.id === id);
+    const botao = criar('button', 'lixeira');
+    botao.type = 'button';
+    botao.innerHTML = ICONE_LIXEIRA;
+    if (aberto) botao.classList.add('aberto');
+    const dica = t(tipo === 'evento' ? 'excluir.dica-evento' : 'excluir.dica-tarefa', { titulo });
+    botao.title = dica;
+    botao.setAttribute('aria-label', dica);
+    botao.setAttribute('aria-expanded', String(aberto));
+    botao.addEventListener('click', () => {
+      confirmando = aberto ? null : { tipo, id };
+      lembreteAberto = null;
+      desenhar();
+    });
+    return botao;
+  }
+
+  // Caixa "Excluir isto?" com Cancelar / Excluir
+  function criarConfirmacao({ id, pergunta, titulo, nota, excluir }) {
+    const caixa = criar('div', 'confirmar');
+    caixa.setAttribute('role', 'alertdialog');
+    caixa.append(criar('div', 'confirmar-pergunta', pergunta));
+    caixa.append(criar('div', 'confirmar-titulo', titulo));
+    if (nota) caixa.append(criar('div', 'painel-nota', nota));
+    if (confirmando.erro) caixa.append(criarErroDeAcao(confirmando.erro));
+
+    const ocupado = excluindo.has(id);
+    const linha = criar('div', 'linha-botoes linha-botoes-direita');
+    const cancelar = criarBotao('botao botao-secundario', t('cancelar'), () => {
+      confirmando = null;
+      desenhar();
+    });
+    const confirmar = criarBotao('botao botao-perigo', ocupado ? t('acao.excluindo') : t('acao.excluir'), async () => {
+      excluindo.add(id);
+      confirmando.erro = null;
+      desenhar();
+      const resposta = await excluir();
+      excluindo.delete(id);
+      if (resposta && resposta.ok) confirmando = null;
+      else if (confirmando && confirmando.id === id) confirmando.erro = (resposta && resposta.erro) || 'geral';
+      desenhar();
+    });
+    cancelar.disabled = ocupado;
+    confirmar.disabled = ocupado;
+    linha.append(cancelar, confirmar);
+    caixa.append(linha);
+    // Foco no "Excluir" ao abrir, para confirmar com Enter (ou sair com Esc)
+    requestAnimationFrame(() => { if (!ocupado && caixa.isConnected) confirmar.focus({ preventScroll: true }); });
+    return caixa;
+  }
+
+  function criarConfirmacaoEvento(ev) {
+    if (!estado.podeEditar) {
+      // Login antigo, só de leitura: precisa autorizar de novo uma vez
+      const caixa = criar('div', 'confirmar');
+      caixa.append(criarErroDeAcao('escopo'));
+      return caixa;
+    }
+    return criarConfirmacao({
+      id: ev.id,
+      pergunta: t('excluir.evento'),
+      titulo: ev.titulo,
+      nota: ev.recorrente ? t('excluir.recorrente') : null,
+      excluir: () => window.agenda.excluirEvento(ev.id),
+    });
+  }
+
+  function criarConfirmacaoTarefa(tf) {
+    const temSubtarefas = (estadoTarefas.tarefas || []).some((x) => x.pai === tf.id);
+    return criarConfirmacao({
+      id: tf.id,
+      pergunta: t('excluir.tarefa'),
+      titulo: tf.titulo,
+      nota: temSubtarefas ? t('excluir.subtarefas') : null,
+      excluir: () => window.agenda.excluirTarefa(tf.listaId, tf.id),
+    });
+  }
+
+  // Mensagem de erro de uma ação (criar, editar, excluir). Se faltar
+  // permissão do Google, mostra também o botão para conectar de novo.
+  function criarErroDeAcao(codigo) {
+    const textos = {
+      escopo: t('erro.escopo'),
+      rede: t('sem-internet'),
+      api: t('erro.api'),
+      'sem-acesso': t('erro.sem-acesso'),
+      'fim-antes': t('erro.fim-antes'),
+      invalido: t('erro.invalido'),
+      titulo: t('erro.titulo'),
+    };
+    const caixa = criar('div', 'erro-acao');
+    caixa.append(criar('p', 'mensagem-erro', textos[codigo] || t('erro.geral')));
+    if (codigo === 'escopo') {
+      caixa.append(criarBotao('botao', t('conectar-de-novo'), () => {
+        fecharPopup();
+        confirmando = null;
+        window.agenda.conectar();
+      }));
+    }
+    return caixa;
   }
 
   async function concluir(tf) {
@@ -573,6 +691,270 @@ if (typeof document !== 'undefined' && window.agenda) {
     concluindo.delete(tf.id);
     if (!resposta || !resposta.ok) erroTarefa = t('tarefas.erro-concluir');
     desenhar();
+  }
+
+  // ---------- Popups: novo evento, nova tarefa, editar tarefa ----------
+  // Ficam numa área própria (#popup), no lugar da lista. A lista continua
+  // sendo atualizada por trás, sem apagar o que você está digitando.
+  function abrirPopup(novo) {
+    popup = novo;
+    confirmando = null;
+    lembreteAberto = null;
+    const form = novo.tipo === 'evento' ? criarPopupEvento() : criarPopupTarefa(novo.tarefa || null);
+    elementos.popup.replaceChildren(form);
+    elementos.popup.hidden = false;
+    elementos.conteudo.hidden = true;
+    elementos.popup.scrollTop = 0;
+    elementos.popup.classList.remove('entrar');
+    void elementos.popup.offsetWidth; // reinicia a animação
+    elementos.popup.classList.add('entrar');
+    atualizarCabecalho();
+    const primeiro = form.querySelector('input[type="text"], .botao');
+    if (primeiro) requestAnimationFrame(() => primeiro.focus());
+  }
+
+  function fecharPopup() {
+    if (!popup) return;
+    popup = null;
+    elementos.popup.hidden = true;
+    elementos.popup.replaceChildren();
+    elementos.conteudo.hidden = false;
+    atualizarCabecalho();
+    desenhar();
+  }
+
+  function criarCampo(rotulo, campo, classe) {
+    const label = criar('label', classe || 'rotulo-campo');
+    label.append(criar('span', 'nome-campo', rotulo), campo);
+    return label;
+  }
+
+  function criarEntrada(tipo, valor, extras = {}) {
+    const campo = criar(tipo === 'textarea' ? 'textarea' : 'input', 'campo');
+    if (tipo !== 'textarea') campo.type = tipo;
+    if (valor !== undefined && valor !== null) campo.value = valor;
+    Object.assign(campo, extras);
+    campo.autocomplete = 'off';
+    campo.spellcheck = false;
+    return campo;
+  }
+
+  function criarSelecao(opcoes, escolhido) {
+    const campo = criar('select', 'campo');
+    for (const { valor, texto } of opcoes) {
+      const opcao = criar('option', '', texto);
+      opcao.value = valor;
+      if (valor === escolhido) opcao.selected = true;
+      campo.append(opcao);
+    }
+    return campo;
+  }
+
+  // Rodapé com Cancelar + botão principal; devolve o botão principal
+  function criarRodapeDoPopup(form, rotuloSalvar, extras = []) {
+    const linha = criar('div', 'linha-botoes linha-botoes-direita rodape-popup');
+    const salvar = criar('button', 'botao', rotuloSalvar);
+    salvar.type = 'submit';
+    linha.append(...extras, criarBotao('botao botao-secundario', t('cancelar'), fecharPopup), salvar);
+    form.append(linha);
+    return salvar;
+  }
+
+  // Envia o formulário: trava os botões, mostra "Salvando…" e trata erros
+  async function enviarFormulario(form, botao, rotulo, acao) {
+    const erros = form.querySelector('.area-erro');
+    erros.replaceChildren();
+    for (const b of form.querySelectorAll('button')) b.disabled = true;
+    botao.textContent = t('acao.salvando');
+    const resposta = await acao();
+    if (resposta && resposta.ok) {
+      fecharPopup();
+      return;
+    }
+    for (const b of form.querySelectorAll('button')) b.disabled = false;
+    botao.textContent = rotulo;
+    erros.append(criarErroDeAcao((resposta && resposta.erro) || 'geral'));
+  }
+
+  // Minutos desde a meia-noite <-> 'HH:MM'
+  function paraHora(minutos) {
+    return `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
+  }
+
+  function paraMinutos(texto) {
+    const [h, m] = String(texto).split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  // Próxima meia hora cheia, com 1 h de duração (passou das 23 h: amanhã às 9 h)
+  function horarioSugerido() {
+    const agora = new Date();
+    const inicio = Math.ceil((agora.getHours() * 60 + agora.getMinutes() + 1) / 30) * 30;
+    const hoje = dataNoFuso(agora);
+    if (inicio > 23 * 60) return { data: adicionarDias(hoje, 1), inicio: 9 * 60, fim: 10 * 60 };
+    return { data: hoje, inicio, fim: Math.min(inicio + 60, 23 * 60 + 59) };
+  }
+
+  function criarPopupEvento() {
+    const form = criar('form', 'formulario popup-form');
+    form.noValidate = true;
+
+    if (!estado.podeEditar) {
+      // Login antigo (só leitura): precisa autorizar de novo, uma vez
+      form.append(criarErroDeAcao('escopo'));
+      const linha = criar('div', 'linha-botoes linha-botoes-direita rodape-popup');
+      linha.append(criarBotao('botao botao-secundario', t('cancelar'), fecharPopup));
+      form.append(linha);
+      return form;
+    }
+
+    const sugestao = horarioSugerido();
+    const titulo = criarEntrada('text', '', { placeholder: t('campo.titulo-evento'), maxLength: 1000 });
+    const data = criarEntrada('date', sugestao.data);
+    const diaInteiro = criarEntrada('checkbox');
+    const inicio = criarEntrada('time', paraHora(sugestao.inicio), { step: 300 });
+    const fim = criarEntrada('time', paraHora(sugestao.fim), { step: 300 });
+    const descricao = criarEntrada('textarea', '', { rows: 2, placeholder: t('campo.descricao'), maxLength: 8000 });
+
+    form.append(criarCampo(t('campo.titulo'), titulo));
+
+    const linhaData = criar('div', 'linha-campos');
+    linhaData.append(criarCampo(t('campo.data'), data, 'rotulo-campo cresce'));
+    const rotuloDiaInteiro = criar('label', 'caixa-marcar');
+    rotuloDiaInteiro.append(diaInteiro, criar('span', '', t('dia-inteiro')));
+    linhaData.append(rotuloDiaInteiro);
+    form.append(linhaData);
+
+    const linhaHoras = criar('div', 'linha-campos');
+    linhaHoras.append(
+      criarCampo(t('campo.inicio'), inicio, 'rotulo-campo cresce'),
+      criarCampo(t('campo.fim'), fim, 'rotulo-campo cresce'),
+    );
+    form.append(linhaHoras);
+
+    // Mudou o início para depois do fim? O fim acompanha (mantém 1 h)
+    inicio.addEventListener('change', () => {
+      if (!inicio.value) return;
+      if (!fim.value || paraMinutos(fim.value) <= paraMinutos(inicio.value)) {
+        fim.value = paraHora(Math.min(paraMinutos(inicio.value) + 60, 23 * 60 + 59));
+      }
+    });
+    diaInteiro.addEventListener('change', () => { linhaHoras.hidden = diaInteiro.checked; });
+
+    let calendario = null;
+    const calendarios = estado.calendarios || [];
+    if (calendarios.length > 1) {
+      calendario = criarSelecao(calendarios.map((c) => ({ valor: c.id, texto: c.nome })), calendarios[0].id);
+      form.append(criarCampo(t('campo.calendario'), calendario));
+    }
+    form.append(criarCampo(t('campo.descricao-rotulo'), descricao));
+    form.append(criar('div', 'area-erro'));
+
+    const rotulo = t('acao.criar-evento');
+    const salvar = criarRodapeDoPopup(form, rotulo);
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const erros = form.querySelector('.area-erro');
+      erros.replaceChildren();
+      if (!titulo.value.trim()) {
+        erros.append(criarErroDeAcao('titulo'));
+        titulo.focus();
+        return;
+      }
+      if (!data.value || (!diaInteiro.checked && (!inicio.value || !fim.value))) {
+        erros.append(criarErroDeAcao('invalido'));
+        return;
+      }
+      if (!diaInteiro.checked && paraMinutos(fim.value) <= paraMinutos(inicio.value)) {
+        erros.append(criarErroDeAcao('fim-antes'));
+        fim.focus();
+        return;
+      }
+      enviarFormulario(form, salvar, rotulo, () => window.agenda.criarEvento({
+        titulo: titulo.value,
+        data: data.value,
+        diaInteiro: diaInteiro.checked,
+        horaInicio: inicio.value,
+        horaFim: fim.value,
+        calendarioId: calendario ? calendario.value : undefined,
+        descricao: descricao.value,
+      }));
+    });
+    enviarComCtrlEnter(form);
+    return form;
+  }
+
+  function criarPopupTarefa(tarefa) {
+    const editando = Boolean(tarefa);
+    const form = criar('form', 'formulario popup-form');
+    form.noValidate = true;
+
+    const titulo = criarEntrada('text', editando ? tarefa.titulo : '', { placeholder: t('campo.titulo-tarefa'), maxLength: 1024 });
+    const notas = criarEntrada('textarea', editando ? tarefa.notas : '', { rows: 3, placeholder: t('campo.notas'), maxLength: 8000 });
+    const prazo = criarEntrada('date', editando ? tarefa.prazo : '');
+
+    form.append(criarCampo(t('campo.titulo'), titulo));
+    form.append(criarCampo(t('campo.notas-rotulo'), notas));
+
+    const linhaPrazo = criar('div', 'linha-campos');
+    linhaPrazo.append(criarCampo(t('campo.prazo'), prazo, 'rotulo-campo cresce'));
+    const limpar = criarBotao('chip chip-discreto', t('campo.sem-data'), () => {
+      prazo.value = '';
+      limpar.hidden = true;
+    });
+    limpar.hidden = !prazo.value;
+    prazo.addEventListener('input', () => { limpar.hidden = !prazo.value; });
+    linhaPrazo.append(limpar);
+    form.append(linhaPrazo);
+
+    const listas = estadoTarefas.listas || [];
+    let lista = null;
+    if (!editando && listas.length > 1) {
+      lista = criarSelecao(listas.map((l) => ({ valor: l.id, texto: l.titulo })), listas[0].id);
+      form.append(criarCampo(t('campo.lista'), lista));
+    } else if (editando && listas.length > 1 && tarefa.lista) {
+      form.append(criar('div', 'painel-nota', t('campo.na-lista', { lista: tarefa.lista })));
+    }
+    form.append(criar('div', 'area-erro'));
+
+    const extras = [];
+    if (editando && tarefa.link) {
+      extras.push(criarBotao('link-guia link-esquerda', t('tarefas.abrir-google'), () => window.agenda.abrirTarefa(tarefa.id)));
+    }
+    const rotulo = editando ? t('acao.salvar') : t('acao.criar-tarefa');
+    const salvar = criarRodapeDoPopup(form, rotulo, extras);
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const erros = form.querySelector('.area-erro');
+      erros.replaceChildren();
+      if (!titulo.value.trim()) {
+        erros.append(criarErroDeAcao('titulo'));
+        titulo.focus();
+        return;
+      }
+      const dados = { titulo: titulo.value, notas: notas.value, prazo: prazo.value || null };
+      enviarFormulario(form, salvar, rotulo, () => (editando
+        ? window.agenda.editarTarefa(tarefa.listaId, tarefa.id, dados)
+        : window.agenda.criarTarefa(lista ? lista.value : (listas[0] && listas[0].id), dados)));
+    });
+    enviarComCtrlEnter(form);
+    return form;
+  }
+
+  // Ctrl+Enter salva, mesmo dentro de um campo de texto longo
+  function enviarComCtrlEnter(form) {
+    form.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Enter' && evento.ctrlKey) {
+        evento.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  }
+
+  // Botão + : novo evento na agenda, nova tarefa na tela de tarefas
+  function aoClicarMais() {
+    if (popup) return;
+    abrirPopup({ tipo: modo === 'tarefas' ? 'tarefa' : 'evento' });
   }
 
   // ---------- Tela de chaves (primeira configuração) ----------
@@ -674,20 +1056,33 @@ if (typeof document !== 'undefined' && window.agenda) {
   }
 
   function atualizarCabecalho() {
-    if (configurando()) elementos.titulo.textContent = t('titulo.configurar');
+    if (popup && popup.tipo === 'evento') elementos.titulo.textContent = t('popup.novo-evento');
+    else if (popup) elementos.titulo.textContent = t(popup.tarefa ? 'popup.editar-tarefa' : 'popup.nova-tarefa');
+    else if (configurando()) elementos.titulo.textContent = t('titulo.configurar');
     else if (modo === 'tarefas') elementos.titulo.textContent = t('titulo.tarefas');
     else elementos.titulo.textContent = t('titulo.agenda');
     document.documentElement.lang = t.local;
-    elementos.criarEvento.title = t('botao.criar');
-    elementos.criarEvento.setAttribute('aria-label', t('botao.criar'));
     mostrarFixado();
 
-    elementos.tarefas.hidden = configurando();
+    // + : novo evento (agenda) ou nova tarefa (tela de tarefas). Só aparece quando dá para usar.
+    const dicaMais = modo === 'tarefas' ? t('botao.criar-tarefa') : t('botao.criar');
+    elementos.criarEvento.title = dicaMais;
+    elementos.criarEvento.setAttribute('aria-label', dicaMais);
+    const prontoParaCriar = modo === 'tarefas' ? estadoTarefas.status === 'ok' : estado.status === 'ok';
+    elementos.criarEvento.hidden = Boolean(popup) || configurando() || estado.status !== 'ok' || !prontoParaCriar;
+
+    // Botão de tarefas: mostra para onde ele leva ("Tarefas" ou "Agenda")
+    elementos.tarefas.hidden = Boolean(popup) || configurando();
     elementos.tarefas.setAttribute('aria-pressed', String(modo === 'tarefas'));
+    const destino = modo === 'tarefas' ? 'agenda' : 'tarefas';
+    if (elementos.tarefas.dataset.destino !== `${destino}|${t.idioma}`) {
+      elementos.tarefas.dataset.destino = `${destino}|${t.idioma}`;
+      elementos.tarefas.innerHTML = destino === 'tarefas' ? ICONE_TAREFAS : ICONE_AGENDA;
+      elementos.tarefas.append(criar('span', 'rotulo-botao', t(destino === 'tarefas' ? 'botao.tarefas' : 'botao.agenda')));
+    }
     const dicaTarefas = modo === 'tarefas' ? t('botao.voltar-agenda') : t('botao.ver-tarefas');
     elementos.tarefas.title = dicaTarefas;
     elementos.tarefas.setAttribute('aria-label', dicaTarefas);
-
   }
 
   function desenhar() {
@@ -698,6 +1093,7 @@ if (typeof document !== 'undefined' && window.agenda) {
     const assinatura = JSON.stringify([
       modo, estado.status, estado.erro, estado.eventos, estadoTarefas, lembretes,
       lembreteAberto, [...concluindo], erroTarefa, dataNoFuso(new Date(agora)), t.idioma,
+      confirmando, [...excluindo],
     ]);
     const mudou = assinatura !== assinaturaAnterior;
     assinaturaAnterior = assinatura;
@@ -734,6 +1130,7 @@ if (typeof document !== 'undefined' && window.agenda) {
   function alternarTarefas() {
     modo = modo === 'tarefas' ? 'agenda' : 'tarefas';
     lembreteAberto = null;
+    confirmando = null;
     erroTarefa = null;
     if (modo === 'tarefas') window.agenda.atualizarTarefas();
     desenhar();
@@ -751,7 +1148,7 @@ if (typeof document !== 'undefined' && window.agenda) {
   let arrastando = false;
   elementos.widget.addEventListener('pointerdown', (evento) => {
     if (evento.button !== 0) return;
-    if (evento.target.closest('button, input, label, a, form')) return;
+    if (evento.target.closest('button, input, label, a, form, select, textarea, .confirmar')) return;
     const c = elementos.conteudo;
     if (evento.target === c && evento.offsetX >= c.clientWidth) return; // barra de rolagem
     toque = { x: evento.screenX, y: evento.screenY, id: evento.pointerId };
@@ -788,10 +1185,26 @@ if (typeof document !== 'undefined' && window.agenda) {
 
   // ---------- Botões e atalhos ----------
   elementos.tarefas.addEventListener('click', alternarTarefas);
-  elementos.criarEvento.addEventListener('click', () => window.agenda.abrirLink('criar-evento'));
+  elementos.criarEvento.addEventListener('click', aoClicarMais);
+  // Ctrl+Alt+N (de qualquer lugar) ou "Novo evento" no menu da bandeja
+  window.agenda.aoPedirNovoEvento(() => {
+    if (popup && popup.tipo === 'evento') return;
+    if (estado.status !== 'ok' || configurando()) return; // ainda não conectado
+    fecharPopup();
+    abrirPopup({ tipo: 'evento' });
+  });
 
+  // Esc fecha, nesta ordem: popup, confirmação de exclusão, painel do sininho
   window.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape' && lembreteAberto) {
+    if (evento.key !== 'Escape') return;
+    if (popup) {
+      if (!elementos.popup.querySelector('button[type="submit"]:disabled')) fecharPopup();
+    } else if (confirmando) {
+      if (!excluindo.has(confirmando.id)) {
+        confirmando = null;
+        desenhar();
+      }
+    } else if (lembreteAberto) {
       lembreteAberto = null;
       desenhar();
     }

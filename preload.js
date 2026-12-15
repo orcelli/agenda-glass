@@ -19,6 +19,13 @@ contextBridge.exposeInMainWorld('agenda', {
   conectar: () => ipcRenderer.send('agenda:conectar'),
   cancelarLogin: () => ipcRenderer.send('agenda:cancelar'),
   abrirEvento: (id) => ipcRenderer.send('evento:abrir', id),
+  // dados: { titulo, calendarioId, diaInteiro, data, dataFim, horaInicio, horaFim, descricao }
+  criarEvento: (dados) => ipcRenderer.invoke('evento:criar', dados),
+  excluirEvento: (id) => ipcRenderer.invoke('evento:excluir', id),
+  // Atalho Ctrl+Alt+N ou menu da bandeja: abrir o formulário de novo evento
+  aoPedirNovoEvento: (funcao) => {
+    ipcRenderer.on('popup:novo-evento', () => funcao());
+  },
 
   // ---------- Tarefas (Google Tasks) ----------
   obterTarefas: () => ipcRenderer.invoke('tarefas:obter'),
@@ -28,6 +35,10 @@ contextBridge.exposeInMainWorld('agenda', {
   atualizarTarefas: () => ipcRenderer.send('tarefas:atualizar'),
   concluirTarefa: (listaId, tarefaId) => ipcRenderer.invoke('tarefa:concluir', listaId, tarefaId),
   abrirTarefa: (id) => ipcRenderer.send('tarefa:abrir', id),
+  // dados: { titulo, notas, prazo ('AAAA-MM-DD' ou null) }
+  criarTarefa: (listaId, dados) => ipcRenderer.invoke('tarefa:criar', listaId, dados),
+  editarTarefa: (listaId, tarefaId, dados) => ipcRenderer.invoke('tarefa:editar', listaId, tarefaId, dados),
+  excluirTarefa: (listaId, tarefaId) => ipcRenderer.invoke('tarefa:excluir', listaId, tarefaId),
 
   // ---------- Lembretes ----------
   obterLembretes: () => ipcRenderer.invoke('lembretes:obter'),
