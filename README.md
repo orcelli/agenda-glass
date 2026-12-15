@@ -13,13 +13,14 @@ A small, glassy desktop widget for **Windows 11** that shows your upcoming **Goo
 - **Upcoming events** for today and the next 14 days. The next one is highlighted ("In 25 min", "Now").
 - **Free time** between events ("Free · 1 h 30"), for gaps of 15 minutes or more.
 - **Click an event** to open it in Google Calendar.
-- **Create an event** with the **+** button or **Ctrl+Alt+N** from anywhere.
+- **Create an event** right in the widget: **+** button or **Ctrl+Alt+N** from anywhere opens a small form (title, date, time, calendar). No browser needed.
+- **Delete an event**: hover it, click the trash can and confirm. For a repeating event, only that occurrence is deleted.
 - **Reminders**: click the **bell** on an event and pick 5, 10, 15, 30 min, 1 h or any time. You get a Windows notification.
-- **Tasks**: the ☑ button shows your Google Tasks (overdue, today, upcoming, no date). Click the circle to complete one.
+- **Tasks**: the **Tasks** button shows your Google Tasks (overdue, today, upcoming, no date). Click the circle to complete one, click the task to edit it (title, notes, date), **+** to add one, or the trash can to delete it.
 - **Pin** it on top of all windows, or let it sit on your desktop. Drag it anywhere; it remembers the spot.
 - Lives in the **system tray** (not the taskbar), **starts with Windows**, and refreshes every 3 minutes and after sleep.
 - **English and Portuguese**, following your Windows language (you can change it in the tray menu).
-- **Private by design**: your calendar is read-only, and your keys and login are stored encrypted on your PC. Nothing is sent anywhere except to Google.
+- **Private by design**: it only changes your calendar and tasks when you ask (create, edit, delete), and your keys and login are stored encrypted on your PC. Nothing is sent anywhere except to Google.
 
 ## Install
 
@@ -57,7 +58,7 @@ In the widget, each step is a button that opens the right Google Cloud page. Do 
 
 1. Your browser opens the Google sign-in page. Choose the same account.
 2. You will see **"Google hasn't verified this app"**. That's expected, because the app is yours. Click **Advanced** › **Go to Agenda Glass (unsafe)**.
-3. Leave **both boxes checked** (see your calendar, see and edit your tasks) and click **Continue**.
+3. Leave **all boxes checked** (see your calendar, create and delete events, see and edit your tasks) and click **Continue**.
 4. When you see **"All set!"**, close the tab. Your events appear in the widget within seconds.
 
 > While your Google project is in **Testing** mode, Google asks you to sign in again **every 7 days**. The widget shows a **Connect** button; one click and you're back.
@@ -68,10 +69,12 @@ In the widget, each step is a button that opens the right Google Cloud page. Do 
 |---|---|
 | Move the widget | Drag it by any empty area. |
 | Open an event | Click it. |
-| Create an event | **+** button or **Ctrl+Alt+N**. |
+| Create an event | **+** button or **Ctrl+Alt+N**, fill in the form, **Create event**. |
+| Delete an event | Hover it, click the **trash can**, then **Delete**. |
 | Set a reminder | Click the **bell** on an event and pick a time. |
-| See tasks | Click ☑. Click again to go back. |
+| See tasks | Click **Tasks**. Click **Calendar** to go back. |
 | Complete a task | Click the circle next to it. |
+| Add, edit or delete a task | On the tasks screen: **+** to add, click a task to edit, **trash can** to delete. |
 | Keep it on top | Click the **pin**. |
 | Show or hide it | Click the tray icon (near the clock; you may need the **^** arrow). |
 | More options | Right-click the tray icon: refresh, reminders, start with Windows, language, Google account, quit. |
@@ -99,7 +102,8 @@ In the widget, each step is a button that opens the right Google Cloud page. Do 
 ## Privacy and security
 
 - The app talks **only to Google**, using your own keys. There is no server, no tracking, no analytics.
-- Calendar access is **read-only**. For tasks, it only marks as completed the one you click.
+- The app only changes your calendar or tasks when you do it in the widget (create, edit, complete, delete). Deleting always asks for confirmation.
+- Signed in before version 1.7? Creating or deleting asks you to **Connect again** once, to allow editing.
 - Your keys and Google login are encrypted with Windows (Electron `safeStorage`) in `%APPDATA%\Agenda Glass`.
 - Sign-in uses OAuth 2.0 with PKCE through your own browser. The app never sees your password.
 
@@ -113,6 +117,8 @@ cd agenda-glass
 npm install
 npm start          # run it
 npm run build      # build Windows app into dist/win-unpacked
+npm run instalar   # build and install it into app/ (close the widget first)
+npm run atualizar  # copy only the code into app/; the open widget restarts by itself
 ```
 
 Instead of pasting the keys in the widget, you can copy `.env.example` to `.env` and fill in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.

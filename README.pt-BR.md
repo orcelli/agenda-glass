@@ -13,13 +13,14 @@ Um widget pequeno, com visual de vidro, para a área de trabalho do **Windows 11
 - **Próximos compromissos** de hoje e dos próximos 14 dias. O próximo aparece em destaque ("Em 25 min", "Agora").
 - **Tempo livre** entre os compromissos ("Livre · 1 h 30"), para intervalos de 15 minutos ou mais.
 - **Clique num compromisso** para abri-lo no Google Agenda.
-- **Crie um evento** com o botão **+** ou com **Ctrl+Alt+N** de qualquer lugar.
+- **Crie um evento** no próprio widget: o botão **+** ou **Ctrl+Alt+N** (de qualquer lugar) abre um formulário pequeno (título, data, horário, calendário). Sem abrir o navegador.
+- **Exclua um evento**: passe o mouse, clique na lixeira e confirme. Num evento que se repete, só aquela ocorrência é excluída.
 - **Lembretes**: clique no **sininho** de um compromisso e escolha 5, 10, 15, 30 min, 1 h ou outro tempo. O aviso chega como notificação do Windows.
-- **Tarefas**: o botão ☑ mostra suas tarefas do Google Tasks (atrasadas, hoje, próximas, sem data). Clique no círculo para concluir.
+- **Tarefas**: o botão **Tarefas** mostra suas tarefas do Google Tasks (atrasadas, hoje, próximas, sem data). Clique no círculo para concluir, na tarefa para editar (título, notas, data), no **+** para criar ou na lixeira para excluir.
 - **Fixe** o widget na frente de todas as janelas, ou deixe-o na área de trabalho. Arraste para onde quiser; ele lembra a posição.
 - Fica na **bandeja do sistema** (não na barra de tarefas), **inicia com o Windows** e se atualiza a cada 3 minutos e quando o PC volta da suspensão.
 - **Português e inglês**, conforme o idioma do Windows (dá para trocar no menu da bandeja).
-- **Privado**: a agenda é só leitura, e suas chaves e seu login ficam criptografados no seu PC. Nada vai para lugar nenhum além do Google.
+- **Privado**: ele só muda sua agenda e suas tarefas quando você pede (criar, editar, excluir), e suas chaves e seu login ficam criptografados no seu PC. Nada vai para lugar nenhum além do Google.
 
 ## Instalação
 
@@ -57,7 +58,7 @@ No widget, cada passo é um botão que abre a página certa do Google Cloud. Fa�
 
 1. O navegador abre a página de login do Google. Escolha a mesma conta.
 2. Vai aparecer **"O Google não verificou este app"**. Isso é normal, porque o app é seu. Clique em **Avançado** › **Acessar Agenda Glass (não seguro)**.
-3. Deixe **as duas caixas marcadas** (ver a agenda, ver e editar as tarefas) e clique em **Continuar**.
+3. Deixe **todas as caixas marcadas** (ver a agenda, criar e excluir eventos, ver e editar as tarefas) e clique em **Continuar**.
 4. Quando aparecer **"Pronto!"**, feche a aba. Seus compromissos aparecem no widget em poucos segundos.
 
 > Enquanto o projeto do Google estiver no modo **Em teste**, o Google pede um novo login **a cada 7 dias**. O widget mostra o botão **Conectar**; é só clicar.
@@ -68,10 +69,12 @@ No widget, cada passo é um botão que abre a página certa do Google Cloud. Fa�
 |---|---|
 | Mover o widget | Arraste por qualquer área vazia. |
 | Abrir um compromisso | Clique nele. |
-| Criar um compromisso | Botão **+** ou **Ctrl+Alt+N**. |
+| Criar um compromisso | Botão **+** ou **Ctrl+Alt+N**, preencha e clique em **Criar evento**. |
+| Excluir um compromisso | Passe o mouse, clique na **lixeira** e depois em **Excluir**. |
 | Criar um lembrete | Clique no **sininho** do compromisso e escolha o tempo. |
-| Ver as tarefas | Clique em ☑. Clique de novo para voltar. |
+| Ver as tarefas | Clique em **Tarefas**. Clique em **Agenda** para voltar. |
 | Concluir uma tarefa | Clique no círculo ao lado dela. |
+| Criar, editar ou excluir uma tarefa | Na tela de tarefas: **+** para criar, clique na tarefa para editar, **lixeira** para excluir. |
 | Deixar na frente | Clique no **percevejo**. |
 | Mostrar ou esconder | Clique no ícone da bandeja (perto do relógio; talvez precise da setinha **^**). |
 | Mais opções | Botão direito no ícone da bandeja: atualizar, lembretes, iniciar com o Windows, idioma, conta do Google, sair. |
@@ -99,7 +102,8 @@ No widget, cada passo é um botão que abre a página certa do Google Cloud. Fa�
 ## Privacidade e segurança
 
 - O app conversa **só com o Google**, usando as suas próprias chaves. Não há servidor, rastreamento nem estatísticas.
-- O acesso à agenda é **somente leitura**. Nas tarefas, ele só marca como concluída a que você clicar.
+- O app só muda sua agenda ou suas tarefas quando você faz isso no widget (criar, editar, concluir, excluir). Excluir sempre pede confirmação.
+- Conectou antes da versão 1.7? Ao criar ou excluir, ele pede para **Conectar de novo** uma vez, para liberar a edição.
 - Suas chaves e seu login ficam criptografados pelo Windows (Electron `safeStorage`) em `%APPDATA%\Agenda Glass`.
 - O login usa OAuth 2.0 com PKCE pelo seu navegador. O app nunca vê a sua senha.
 
@@ -113,6 +117,8 @@ cd agenda-glass
 npm install
 npm start          # abre o widget
 npm run build      # gera o app do Windows em dist/win-unpacked
+npm run instalar   # gera e instala o app em app/ (feche o widget antes)
+npm run atualizar  # copia só o código para app/; o widget aberto reinicia sozinho
 ```
 
 Em vez de colar as chaves no widget, você pode copiar `.env.example` com o nome `.env` e preencher `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
