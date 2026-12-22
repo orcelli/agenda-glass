@@ -38,23 +38,23 @@
     "win": {
       "target": "dir",
       "icon": "assets/icone.ico",
-      "signAndEditExecutable": true
+      "signAndEditExecutable": true,
+      "extraFiles": [
+        {
+          "from": "LEIA-ME.html",
+          "to": "LEIA-ME.html"
+        },
+        {
+          "from": "README.html",
+          "to": "README.html"
+        }
+      ]
     },
     "electronLanguages": [
       "pt-BR",
       "en-US"
     ],
     "asar": false,
-    "extraFiles": [
-      {
-        "from": "LEIA-ME.html",
-        "to": "LEIA-ME.html"
-      },
-      {
-        "from": "README.html",
-        "to": "README.html"
-      }
-    ],
     "mac": {
       "target": [
         {
@@ -73,7 +73,6 @@
         "LSUIElement": true,
         "NSHumanReadableCopyright": "MIT · Orcelli"
       },
-      "extraFiles": [],
       "extraResources": [
         {
           "from": "LEIA-ME.html",
