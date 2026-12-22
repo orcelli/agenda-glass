@@ -72,7 +72,18 @@
       "extendInfo": {
         "LSUIElement": true,
         "NSHumanReadableCopyright": "MIT · Orcelli"
-      }
+      },
+      "extraFiles": [],
+      "extraResources": [
+        {
+          "from": "LEIA-ME.html",
+          "to": "LEIA-ME.html"
+        },
+        {
+          "from": "README.html",
+          "to": "README.html"
+        }
+      ]
     },
     "dmg": {
       "title": "Agenda Glass ${version}",
