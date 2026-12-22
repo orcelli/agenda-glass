@@ -941,10 +941,10 @@ if (typeof document !== 'undefined' && window.agenda) {
     return form;
   }
 
-  // Ctrl+Enter salva, mesmo dentro de um campo de texto longo
+  // Ctrl+Enter (⌘+Enter no Mac) salva, mesmo dentro de um campo de texto longo
   function enviarComCtrlEnter(form) {
     form.addEventListener('keydown', (evento) => {
-      if (evento.key === 'Enter' && evento.ctrlKey) {
+      if (evento.key === 'Enter' && (evento.ctrlKey || evento.metaKey)) {
         evento.preventDefault();
         form.requestSubmit();
       }

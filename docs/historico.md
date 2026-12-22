@@ -14,3 +14,8 @@ Resumo do que aconteceu com o Agenda Glass até aqui. O histórico de versões, 
 - **Tudo numa pasta só.** O projeto foi trazido para o Claude Code. A pasta instalada (`C:\dev\Agenda Glass`) era só o app pronto; o código veio do GitHub e foi conferido: era idêntico ao que estava instalado. Agora tudo fica em `C:\dev\agenda-glass`: o código na raiz, o programa em `app/` e os designs em `design/`. A instalação antiga e o zip antigo foram para a Lixeira.
 - **Versão 1.7.0.** Criar e excluir eventos e criar, editar e excluir tarefas pelo próprio widget, sem abrir o navegador. Cabeçalho reorganizado, com o botão de tarefas em destaque.
 - **Versões marcadas no git** (`v1.6.0` e `v1.7.0`) e uma página de download não listada, para compartilhar só com quem recebe o link.
+- **GitHub como vitrine.** O README ganhou prints novos da 1.7.0 (português e inglês) e botão de download; a 1.6.0 e a 1.7.0 foram publicadas nas Releases, que também servem os downloads da página não listada.
+
+## 22 de dezembro de 2026: versão 1.8.0, para Mac
+
+- **macOS.** O mesmo app agora roda no Mac (Intel e Apple Silicon), na barra de menus, com atalhos de ⌘ e ícone próprio. Como o desenvolvimento é feito num PC com Windows, o .dmg é compilado pelo GitHub Actions num Mac do GitHub e anexado à Release.

@@ -3,6 +3,18 @@
 Todas as versões do Agenda Glass, da mais nova para a mais antiga.
 Cada versão tem uma marca (tag) no git: `git checkout v1.7.0`, por exemplo.
 
+## 1.8.0 — 22 de dezembro de 2026
+
+Agora tem versão para Mac.
+
+**Novidades**
+- **Agenda Glass para macOS.** Um único .dmg funciona em Mac Intel e Apple Silicon. O widget flutua na área de trabalho, aparece em todas as mesas (Spaces) e mora na **barra de menus**, sem ícone no Dock: clique no ícone para mostrar ou esconder, clique direito para o menu.
+- No Mac, os atalhos usam ⌘: **⌘⌥N** cria um evento e **⌘+Enter** salva um formulário. Os textos falam em barra de menus, macOS e "Abrir ao iniciar sessão".
+- A versão do Mac é compilada pelo GitHub Actions num Mac de verdade e anexada à Release de cada versão.
+
+**Para quem já usa no Windows**
+- Nada muda no uso. O menu da bandeja foi reorganizado por dentro para servir aos dois sistemas.
+
 ## 1.7.0 — 15 de dezembro de 2026
 
 Agora dá para mexer na agenda e nas tarefas sem sair do widget.

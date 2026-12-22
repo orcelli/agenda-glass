@@ -2,15 +2,16 @@
 
 **English** · [Português](README.pt-BR.md)
 
-A small, glassy desktop widget for **Windows 11** that shows your upcoming **Google Calendar** events and your **Google Tasks**, reminds you before events, and refreshes itself.
+A small, glassy desktop widget for **Windows** and **macOS** that shows your upcoming **Google Calendar** events and your **Google Tasks**, reminds you before events, and refreshes itself.
 
 <!-- download -->
 <p>
   <a href="https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-Windows-x64.zip"><img alt="Download for Windows" src="https://img.shields.io/badge/Download_for_Windows-x64_·_zip-2b6fd6?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-macOS.dmg"><img alt="Download for Mac" src="https://img.shields.io/badge/Download_for_Mac-Intel_+_Apple_Silicon_·_dmg-2b6fd6?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="https://github.com/Orcelli/agenda-glass/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Orcelli/agenda-glass?style=for-the-badge&label=version&color=1b2233"></a>
 </p>
 
-**Download:** click the button above, or grab the latest zip from the [Releases](https://github.com/Orcelli/agenda-glass/releases) page (every version is there, with what changed). Then follow [Install](#install) below. Free and open source.
+**Download:** click a button above, or grab the latest zip (Windows) or dmg (Mac) from the [Releases](https://github.com/Orcelli/agenda-glass/releases) page (every version is there, with what changed). Then follow [Install](#install) below. Free and open source.
 <!-- /download -->
 
 <!-- telas -->
@@ -24,25 +25,36 @@ A small, glassy desktop widget for **Windows 11** that shows your upcoming **Goo
 - **Upcoming events** for today and the next 14 days. The next one is highlighted ("In 25 min", "Now").
 - **Free time** between events ("Free · 1 h 30"), for gaps of 15 minutes or more.
 - **Click an event** to open it in Google Calendar.
-- **Create an event** right in the widget: **+** button or **Ctrl+Alt+N** from anywhere opens a small form (title, date, time, calendar). No browser needed.
+- **Create an event** right in the widget: **+** button or **Ctrl+Alt+N** (**⌘⌥N** on Mac) from anywhere opens a small form (title, date, time, calendar). No browser needed.
 - **Delete an event**: hover it, click the trash can and confirm. For a repeating event, only that occurrence is deleted.
-- **Reminders**: click the **bell** on an event and pick 5, 10, 15, 30 min, 1 h or any time. You get a Windows notification.
+- **Reminders**: click the **bell** on an event and pick 5, 10, 15, 30 min, 1 h or any time. You get a system notification.
 - **Tasks**: the **Tasks** button shows your Google Tasks (overdue, today, upcoming, no date). Click the circle to complete one, click the task to edit it (title, notes, date), **+** to add one, or the trash can to delete it.
 - **Pin** it on top of all windows, or let it sit on your desktop. Drag it anywhere; it remembers the spot.
-- Lives in the **system tray** (not the taskbar), **starts with Windows**, and refreshes every 3 minutes and after sleep.
-- **English and Portuguese**, following your Windows language (you can change it in the tray menu).
+- Lives in the **system tray** on Windows or the **menu bar** on Mac (no taskbar or Dock icon), **opens when you log in**, and refreshes every 3 minutes and after sleep.
+- **English and Portuguese**, following your system language (you can change it in the tray menu).
 - **Private by design**: it only changes your calendar and tasks when you ask (create, edit, delete), and your keys and login are stored encrypted on your PC. Nothing is sent anywhere except to Google.
 
 ## Install
 
-You need Windows 10 or 11 (64-bit) and a Google account. The first setup takes about 15 minutes, and you only do it once.
+You need Windows 10 or 11 (64-bit) or macOS 12 or later (Intel or Apple Silicon), and a Google account. The first setup takes about 15 minutes, and you only do it once.
 
 ### 1. Download and open
+
+**On Windows:**
 
 1. Download **[Agenda-Glass-Windows-x64.zip](https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-Windows-x64.zip)** (from the [Releases](https://github.com/Orcelli/agenda-glass/releases) page).
 2. Right-click the zip › **Extract All…** and choose a permanent folder, for example `C:\Apps`. Don't leave it in Downloads.
 3. Open the **Agenda Glass** folder and double-click **`Agenda Glass.exe`**.
 4. If Windows shows **"Windows protected your PC"**, click **More info** › **Run anyway**. This appears because the app is not code-signed (signing certificates are paid). It only happens once.
+
+**On Mac:**
+
+1. Download **[Agenda-Glass-macOS.dmg](https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-macOS.dmg)**. One file works on Intel and Apple Silicon Macs.
+2. Open the dmg and drag **Agenda Glass** onto **Applications**.
+3. Open **Agenda Glass** from Applications. macOS says it *can't be opened* because it's from an unidentified developer (the app is not notarized; that needs a paid Apple account). Click **Done**, then go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Agenda Glass. It only happens once.
+4. The widget has no Dock icon: look for the **calendar icon in the menu bar**, at the top of the screen. Click it to show or hide the widget; right-click (or Control-click) it for the menu.
+
+> On Mac this is a floating desktop widget plus a menu bar icon, not a Notification Center widget (those need a native Swift app).
 
 The widget opens in the top-right corner of your screen and shows a **setup screen with 4 steps**.
 
@@ -87,8 +99,8 @@ In the widget, each step is a button that opens the right Google Cloud page. Do 
 | Complete a task | Click the circle next to it. |
 | Add, edit or delete a task | On the tasks screen: **+** to add, click a task to edit, **trash can** to delete. |
 | Keep it on top | Click the **pin**. |
-| Show or hide it | Click the tray icon (near the clock; you may need the **^** arrow). |
-| More options | Right-click the tray icon: refresh, reminders, start with Windows, language, Google account, quit. |
+| Show or hide it | Click the tray icon (Windows: near the clock, maybe under the **^** arrow; Mac: in the menu bar). |
+| More options | Right-click the tray icon: refresh, reminders, start with Windows / open at login, language, Google account, quit. |
 
 **Reminder modes** (tray icon › **Reminders**): every event, only events you mark with the bell (default), or follow your Google Calendar reminders. A time set on an event's bell always wins.
 
@@ -103,12 +115,14 @@ In the widget, each step is a button that opens the right Google Cloud page. Do 
 | A calendar is missing | In Google Calendar, make sure that calendar is checked under **My calendars**. |
 | The widget disappeared | Click its tray icon near the clock. |
 | Ctrl+Alt+N does nothing | Another app uses that shortcut. Use the **+** button. |
+| Mac: *"Agenda Glass is damaged"* or it won't open | Use **System Settings › Privacy & Security › Open Anyway** (install step 3). If it still refuses, run `xattr -cr "/Applications/Agenda Glass.app"` in Terminal and open it again. |
+| Mac: the keychain asks for a password | macOS asks once to let Agenda Glass use the keychain, where your login is stored encrypted. Type your Mac password and click **Always Allow**. |
 
-**Start over:** quit from the tray, delete the folder `%APPDATA%\Agenda Glass` (paste it in the File Explorer address bar) and open the app again.
+**Start over:** quit from the tray, delete the folder `%APPDATA%\Agenda Glass` (Windows: paste it in the File Explorer address bar; Mac: `~/Library/Application Support/Agenda Glass`) and open the app again.
 
 **Update:** quit from the tray, download the new zip and extract it over the old folder, replacing the files. Your keys, login and settings are kept.
 
-**Uninstall:** uncheck **Start with Windows** in the tray menu, quit, then delete the app folder and `%APPDATA%\Agenda Glass`.
+**Uninstall:** uncheck **Start with Windows** (Mac: **Open at login**) in the tray menu, quit, then delete the app (folder on Windows, `Agenda Glass.app` on Mac) and the settings folder above.
 
 ## Privacy and security
 
@@ -128,6 +142,7 @@ cd agenda-glass
 npm install
 npm start          # run it
 npm run build      # build Windows app into dist/win-unpacked
+npm run build:mac  # build the Mac dmg (run it on a Mac; GitHub Actions does it for each release)
 npm run instalar   # build and install it into app/ (close the widget first)
 npm run atualizar  # copy only the code into app/; the open widget restarts by itself
 ```

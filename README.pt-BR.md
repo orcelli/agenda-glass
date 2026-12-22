@@ -2,15 +2,16 @@
 
 [English](README.md) · **Português**
 
-Um widget pequeno, com visual de vidro, para a área de trabalho do **Windows 11**. Ele mostra seus próximos compromissos do **Google Agenda** e suas tarefas do **Google Tasks**, avisa antes dos eventos e se atualiza sozinho.
+Um widget pequeno, com visual de vidro, para a área de trabalho do **Windows** e do **macOS**. Ele mostra seus próximos compromissos do **Google Agenda** e suas tarefas do **Google Tasks**, avisa antes dos eventos e se atualiza sozinho.
 
 <!-- download -->
 <p>
   <a href="https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-Windows-x64.zip"><img alt="Baixar para Windows" src="https://img.shields.io/badge/Baixar_para_Windows-x64_·_zip-2b6fd6?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-macOS.dmg"><img alt="Baixar para Mac" src="https://img.shields.io/badge/Baixar_para_Mac-Intel_+_Apple_Silicon_·_dmg-2b6fd6?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="https://github.com/Orcelli/agenda-glass/releases/latest"><img alt="Versão mais recente" src="https://img.shields.io/github/v/release/Orcelli/agenda-glass?style=for-the-badge&label=vers%C3%A3o&color=1b2233"></a>
 </p>
 
-**Download:** clique no botão acima ou pegue o zip mais recente na página de [Releases](https://github.com/Orcelli/agenda-glass/releases) (todas as versões ficam lá, com o que mudou em cada uma). Depois siga a [Instalação](#instalação) aqui embaixo. Gratuito e de código aberto.
+**Download:** clique num botão acima ou pegue o zip (Windows) ou o dmg (Mac) mais recente na página de [Releases](https://github.com/Orcelli/agenda-glass/releases) (todas as versões ficam lá, com o que mudou em cada uma). Depois siga a [Instalação](#instalação) aqui embaixo. Gratuito e de código aberto.
 <!-- /download -->
 
 <!-- telas -->
@@ -24,25 +25,36 @@ Um widget pequeno, com visual de vidro, para a área de trabalho do **Windows 11
 - **Próximos compromissos** de hoje e dos próximos 14 dias. O próximo aparece em destaque ("Em 25 min", "Agora").
 - **Tempo livre** entre os compromissos ("Livre · 1 h 30"), para intervalos de 15 minutos ou mais.
 - **Clique num compromisso** para abri-lo no Google Agenda.
-- **Crie um evento** no próprio widget: o botão **+** ou **Ctrl+Alt+N** (de qualquer lugar) abre um formulário pequeno (título, data, horário, calendário). Sem abrir o navegador.
+- **Crie um evento** no próprio widget: o botão **+** ou **Ctrl+Alt+N** (**⌘⌥N** no Mac, de qualquer lugar) abre um formulário pequeno (título, data, horário, calendário). Sem abrir o navegador.
 - **Exclua um evento**: passe o mouse, clique na lixeira e confirme. Num evento que se repete, só aquela ocorrência é excluída.
-- **Lembretes**: clique no **sininho** de um compromisso e escolha 5, 10, 15, 30 min, 1 h ou outro tempo. O aviso chega como notificação do Windows.
+- **Lembretes**: clique no **sininho** de um compromisso e escolha 5, 10, 15, 30 min, 1 h ou outro tempo. O aviso chega como notificação do sistema.
 - **Tarefas**: o botão **Tarefas** mostra suas tarefas do Google Tasks (atrasadas, hoje, próximas, sem data). Clique no círculo para concluir, na tarefa para editar (título, notas, data), no **+** para criar ou na lixeira para excluir.
 - **Fixe** o widget na frente de todas as janelas, ou deixe-o na área de trabalho. Arraste para onde quiser; ele lembra a posição.
-- Fica na **bandeja do sistema** (não na barra de tarefas), **inicia com o Windows** e se atualiza a cada 3 minutos e quando o PC volta da suspensão.
-- **Português e inglês**, conforme o idioma do Windows (dá para trocar no menu da bandeja).
+- Fica na **bandeja do sistema** no Windows ou na **barra de menus** no Mac (sem ícone na barra de tarefas nem no Dock), **abre sozinho ao ligar o computador** e se atualiza a cada 3 minutos e quando ele volta da suspensão.
+- **Português e inglês**, conforme o idioma do sistema (dá para trocar no menu da bandeja).
 - **Privado**: ele só muda sua agenda e suas tarefas quando você pede (criar, editar, excluir), e suas chaves e seu login ficam criptografados no seu PC. Nada vai para lugar nenhum além do Google.
 
 ## Instalação
 
-Você precisa de Windows 10 ou 11 (64 bits) e de uma conta Google. A primeira configuração leva uns 15 minutos e só é feita uma vez.
+Você precisa de Windows 10 ou 11 (64 bits) ou macOS 12 ou mais novo (Intel ou Apple Silicon), e de uma conta Google. A primeira configuração leva uns 15 minutos e só é feita uma vez.
 
 ### 1. Baixar e abrir
+
+**No Windows:**
 
 1. Baixe o **[Agenda-Glass-Windows-x64.zip](https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-Windows-x64.zip)** (na página de [Releases](https://github.com/Orcelli/agenda-glass/releases)).
 2. Clique com o botão direito no zip › **Extrair tudo…** e escolha uma pasta fixa, por exemplo `C:\Apps`. Não deixe na pasta Downloads.
 3. Abra a pasta **Agenda Glass** e dê dois cliques em **`Agenda Glass.exe`**.
 4. Se o Windows mostrar **"O Windows protegeu o computador"**, clique em **Mais informações** › **Executar assim mesmo**. Isso aparece porque o app não tem assinatura digital (que é paga). Só acontece na primeira vez.
+
+**No Mac:**
+
+1. Baixe o **[Agenda-Glass-macOS.dmg](https://github.com/Orcelli/agenda-glass/releases/latest/download/Agenda-Glass-macOS.dmg)**. O mesmo arquivo serve para Mac Intel e Apple Silicon (M1, M2, M3…).
+2. Abra o dmg e arraste o **Agenda Glass** para **Aplicativos**.
+3. Abra o **Agenda Glass** em Aplicativos. O macOS avisa que *não pode abrir* porque o desenvolvedor não foi identificado (o app não é autenticado pela Apple, o que exige uma conta paga). Clique em **OK**, abra **Ajustes do Sistema › Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim** ao lado do Agenda Glass. Só acontece na primeira vez.
+4. O widget não tem ícone no Dock: procure o **ícone de calendário na barra de menus**, no alto da tela. Clique nele para mostrar ou esconder o widget; clique com o botão direito (ou Control + clique) para abrir o menu.
+
+> No Mac, ele é um widget flutuante na área de trabalho mais um ícone na barra de menus, e não um widget da Central de Notificações (esses só existem em apps nativos feitos em Swift).
 
 O widget abre no canto superior direito da tela e mostra uma **tela de configuração com 4 passos**.
 
@@ -87,8 +99,8 @@ No widget, cada passo é um botão que abre a página certa do Google Cloud. Fa�
 | Concluir uma tarefa | Clique no círculo ao lado dela. |
 | Criar, editar ou excluir uma tarefa | Na tela de tarefas: **+** para criar, clique na tarefa para editar, **lixeira** para excluir. |
 | Deixar na frente | Clique no **percevejo**. |
-| Mostrar ou esconder | Clique no ícone da bandeja (perto do relógio; talvez precise da setinha **^**). |
-| Mais opções | Botão direito no ícone da bandeja: atualizar, lembretes, iniciar com o Windows, idioma, conta do Google, sair. |
+| Mostrar ou esconder | Clique no ícone da bandeja (Windows: perto do relógio, talvez na setinha **^**; Mac: na barra de menus). |
+| Mais opções | Botão direito no ícone da bandeja: atualizar, lembretes, iniciar com o Windows / abrir ao iniciar sessão, idioma, conta do Google, sair. |
 
 **Modos de lembrete** (ícone da bandeja › **Lembretes**): todos os eventos, só os que você marcar no sininho (padrão), ou seguir os lembretes do Google Agenda. O tempo escolhido no sininho de um compromisso sempre vale mais.
 
@@ -103,12 +115,14 @@ No widget, cada passo é um botão que abre a página certa do Google Cloud. Fa�
 | Um calendário não aparece | No Google Agenda, confira se ele está marcado em **Minhas agendas**. |
 | O widget sumiu | Clique no ícone dele na bandeja, perto do relógio. |
 | Ctrl+Alt+N não faz nada | Outro programa usa esse atalho. Use o botão **+**. |
+| Mac: *"Agenda Glass está danificado"* ou não abre | Use **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim** (passo 3 do Mac). Se ainda recusar, rode `xattr -cr "/Applications/Agenda Glass.app"` no Terminal e abra de novo. |
+| Mac: o Chaveiro pede uma senha | O macOS pede uma vez para o Agenda Glass usar o Chaveiro, onde o login fica criptografado. Digite a senha do Mac e clique em **Sempre Permitir**. |
 
-**Começar do zero:** saia pela bandeja, apague a pasta `%APPDATA%\Agenda Glass` (cole na barra de endereço do Explorador de Arquivos) e abra o app de novo.
+**Começar do zero:** saia pela bandeja, apague a pasta `%APPDATA%\Agenda Glass` (Windows: cole na barra de endereço do Explorador de Arquivos; Mac: `~/Library/Application Support/Agenda Glass`) e abra o app de novo.
 
 **Atualizar:** saia pela bandeja, baixe o zip novo e extraia por cima da pasta antiga, substituindo os arquivos. Suas chaves, o login e as configurações continuam.
 
-**Desinstalar:** desmarque **Iniciar com o Windows** no menu da bandeja, saia, e apague a pasta do app e a pasta `%APPDATA%\Agenda Glass`.
+**Desinstalar:** desmarque **Iniciar com o Windows** (Mac: **Abrir ao iniciar sessão**) no menu da bandeja, saia, e apague o app (a pasta no Windows, o `Agenda Glass.app` no Mac) e a pasta de configurações acima.
 
 ## Privacidade e segurança
 
@@ -128,6 +142,7 @@ cd agenda-glass
 npm install
 npm start          # abre o widget
 npm run build      # gera o app do Windows em dist/win-unpacked
+npm run build:mac  # gera o dmg do Mac (rode num Mac; o GitHub Actions faz isso a cada versão)
 npm run instalar   # gera e instala o app em app/ (feche o widget antes)
 npm run atualizar  # copia só o código para app/; o widget aberto reinicia sozinho
 ```

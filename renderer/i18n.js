@@ -2,7 +2,7 @@
 // i18n.js — textos do Agenda Glass em português e inglês
 // -------------------------------------------------------------
 // Usado pela tela (renderer) e pelo processo principal (main.js).
-// O idioma segue o do Windows; dá para trocar no menu da bandeja.
+// O idioma segue o do sistema; dá para trocar no menu da bandeja.
 // Para adicionar um idioma, copie o bloco "en" e traduza.
 // =============================================================
 'use strict';
@@ -374,6 +374,28 @@
     if (escolha === 'pt' || escolha === 'en') return escolha;
     return /^pt\b/i.test(String(localDoSistema || '')) ? 'pt' : 'en';
   }
+
+  // No Mac, alguns textos mudam: barra de menus em vez de bandeja, ⌘ em vez de Ctrl
+  const NO_MAC = {
+    pt: {
+      'botao.criar': 'Novo evento (⌘⌥N)',
+      'lembrete.nota': '{regra} · mude no ícone da barra de menus',
+      'chaves.sem-cripto': 'O macOS não liberou o Chaveiro. Use o arquivo .env (veja o guia).',
+      'menu.iniciar-windows': 'Abrir ao iniciar sessão',
+      'menu.idioma-auto': 'Automático (macOS)',
+    },
+    en: {
+      'botao.criar': 'New event (⌘⌥N)',
+      'lembrete.nota': '{regra} · change it in the menu bar icon',
+      'chaves.sem-cripto': 'macOS did not allow Keychain access. Use the .env file (see the guide).',
+      'menu.iniciar-windows': 'Open at login',
+      'menu.idioma-auto': 'Automatic (macOS)',
+    },
+  };
+  const ehMac = typeof process !== 'undefined' && process.platform
+    ? process.platform === 'darwin'
+    : typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent || '');
+  if (ehMac) for (const idioma of Object.keys(NO_MAC)) Object.assign(TEXTOS[idioma], NO_MAC[idioma]);
 
   function tradutor(idioma) {
     const tabela = TEXTOS[idioma] || TEXTOS.en;

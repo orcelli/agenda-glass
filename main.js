@@ -32,6 +32,7 @@ const PRESETS_LEMBRETE = [5, 10, 15, 30, 60]; // minutos
 
 const LARGURA_JANELA = LARGURA_WIDGET + MARGEM_SOMBRA * 2;
 const ID_DO_APP = 'com.agendaglass.widget';
+const NO_MAC = process.platform === 'darwin';
 
 // Páginas abertas pelos botões do widget (lista fechada, por segurança)
 const LINKS = {
@@ -45,6 +46,7 @@ const LINKS = {
 
 let janela = null;
 let bandeja = null;
+let menuDaBandeja = null;
 let cliente = null;
 let configuracoes = {};
 let alturaJanela = 180 + MARGEM_SOMBRA * 2;
@@ -206,6 +208,8 @@ function criarJanela() {
   });
 
   janela.setMenu(null);
+  // No Mac, aparece em todas as mesas (Spaces), inclusive sobre apps em tela cheia
+  if (NO_MAC) janela.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   janela.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
   // Mostra sem "roubar" o foco do que você estiver fazendo
@@ -344,10 +348,13 @@ function vigiarAtualizacoes() {
 
 // ---------------- Bandeja do sistema ----------------
 function criarBandeja() {
-  const iconeBandeja = process.platform === 'win32' ? 'icone.ico' : 'bandeja.png';
+  // No Mac, um ícone "template" (preto), que o macOS pinta conforme o tema da barra de menus
+  const iconeBandeja = process.platform === 'win32' ? 'icone.ico' : NO_MAC ? 'bandejaTemplate.png' : 'bandeja.png';
   bandeja = new Tray(path.join(__dirname, 'assets', iconeBandeja));
   bandeja.setToolTip('Agenda Glass');
   bandeja.on('click', alternarJanela);
+  // No Mac, o clique mostra/esconde o widget e o clique direito abre o menu
+  if (NO_MAC) bandeja.on('right-click', () => bandeja.popUpContextMenu(menuDaBandeja));
   atualizarMenuDaBandeja();
 }
 
@@ -361,7 +368,7 @@ function mudarLembretes(mudancas) {
 function atualizarMenuDaBandeja() {
   if (!bandeja) return;
   const l = lembretes();
-  bandeja.setContextMenu(Menu.buildFromTemplate([
+  menuDaBandeja = Menu.buildFromTemplate([
     { label: t('menu.mostrar'), click: alternarJanela },
     { label: t('menu.criar'), accelerator: ATALHO_CRIAR, click: abrirNovoEvento },
     { label: t('menu.atualizar'), click: () => atualizarTudo() },
@@ -412,7 +419,9 @@ function atualizarMenuDaBandeja() {
     },
     { type: 'separator' },
     { label: t('menu.sair'), click: sair },
-  ]));
+  ]);
+  // No Windows, o menu abre no clique direito sozinho; no Mac, ele é aberto pelo 'right-click'
+  if (!NO_MAC) bandeja.setContextMenu(menuDaBandeja);
 }
 
 function sair() {
@@ -966,7 +975,9 @@ function iniciar() {
   iniciarAgenda();
 }
 
-app.setAppUserModelId(ID_DO_APP);
+if (process.platform === 'win32') app.setAppUserModelId(ID_DO_APP);
+// No Mac, o widget mora só na barra de menus (sem ícone no Dock)
+if (NO_MAC && app.dock) app.dock.hide();
 
 // Garante que só exista um widget aberto por vez
 if (!app.requestSingleInstanceLock()) {

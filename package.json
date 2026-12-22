@@ -1,8 +1,8 @@
 {
   "name": "agenda-glass",
   "productName": "Agenda Glass",
-  "version": "1.7.0",
-  "description": "A glassy Windows desktop widget for your Google Calendar and Google Tasks.",
+  "version": "1.8.0",
+  "description": "A glassy desktop widget for Windows and macOS with your Google Calendar and Google Tasks.",
   "main": "main.js",
   "author": "Orcelli",
   "license": "MIT",
@@ -13,7 +13,8 @@
     "guides": "node scripts/gerar-guias.js",
     "instalar": "npm run build && node scripts/instalar.js",
     "atualizar": "node scripts/instalar.js --codigo",
-    "site": "npm run guides && node scripts/montar-site.js"
+    "site": "npm run guides && node scripts/montar-site.js",
+    "build:mac": "npm run guides && electron-builder --mac dmg --universal --publish never"
   },
   "devDependencies": {
     "electron": "^37.2.0",
@@ -53,7 +54,30 @@
         "from": "README.html",
         "to": "README.html"
       }
-    ]
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "assets/icone-mac.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSHumanReadableCopyright": "MIT · Orcelli"
+      }
+    },
+    "dmg": {
+      "title": "Agenda Glass ${version}",
+      "artifactName": "Agenda-Glass-${version}-macOS.dmg"
+    }
   },
   "homepage": "https://github.com/Orcelli/agenda-glass",
   "repository": {
@@ -66,6 +90,8 @@
     "widget",
     "windows",
     "electron",
-    "desktop"
+    "desktop",
+    "macos",
+    "menu-bar"
   ]
 }

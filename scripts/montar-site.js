@@ -39,7 +39,7 @@ function montarVersoes() {
     const atual = versao === versaoAtual ? '<span class="atual">atual</span>' : '';
     return `<article class="versao" id="v${versao}">
 <div class="versao-topo"><h3>Versão ${versao}${atual}<small>${data || ''}</small></h3>
-<a class="versao-baixar" data-baixar="${versao}" href="#versoes" aria-disabled="true"><span data-rotulo>Download em preparação</span></a></div>
+<div class="versao-botoes"><a class="versao-baixar" data-baixar="${versao}" data-sistema="win" href="#versoes" aria-disabled="true"><span data-rotulo>Download em preparação</span></a><a class="versao-baixar" data-baixar="${versao}" data-sistema="mac" href="#versoes" aria-disabled="true" hidden><span data-rotulo>Mac</span></a></div></div>
 ${marked.parse(resto.join('\n'))}</article>`;
   }).join('\n');
 }

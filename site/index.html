@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Agenda Glass</title>
-<meta name="description" content="Widget de vidro para a área de trabalho do Windows com o Google Agenda e o Google Tasks.">
+<meta name="description" content="Widget de vidro para Windows e Mac com o Google Agenda e o Google Tasks.">
 <link rel="icon" href="icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +43,14 @@ h1{font-size:clamp(40px,6vw,60px);margin-bottom:18px}
 .baixar:active{transform:scale(.98)}
 .baixar:focus-visible,.versao-baixar:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .baixar svg{width:20px;height:20px}
+[hidden]{display:none!important}
+.botoes-download{display:flex;flex-wrap:wrap;gap:10px}
+.baixar-mac{background:transparent;color:var(--acento);border:1px solid rgba(106,174,255,.5)}
+.baixar-mac:hover{background:var(--acento-fundo)}
+.usa-mac .botoes-download{flex-direction:row-reverse;justify-content:flex-end}
+.usa-mac .baixar[data-sistema=mac]{background:var(--acento);color:#0d1420;border:0}
+.usa-mac .baixar[data-sistema=win]{background:transparent;color:var(--acento);border:1px solid rgba(106,174,255,.5)}
+.versao-botoes{display:flex;flex-wrap:wrap;gap:8px}
 .baixar[aria-disabled=true],.versao-baixar[aria-disabled=true]{background:rgba(255,255,255,.08);color:var(--suave);pointer-events:none}
 .detalhe-download{font-size:14px;color:var(--suave)}
 .links-topo{display:flex;gap:20px;margin-top:22px;font-size:15px;font-weight:600}
@@ -122,15 +130,21 @@ footer .largura{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10
 <header class="topo">
   <div class="largura">
     <div>
-      <span class="selo">Para Windows 10 e 11</span>
+      <span class="selo">Para Windows 10 e 11 e macOS</span>
       <h1>Agenda Glass</h1>
       <p class="intro">Seus compromissos do Google Agenda e suas tarefas do Google Tasks num widget de vidro, no canto da área de trabalho. Crie, edite e exclua por ali mesmo, sem abrir o navegador.</p>
       <div class="acoes">
-        <a class="baixar" data-baixar="atual" href="#versoes" aria-disabled="true">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.8 10 13.2l4.5-4.4M4 16.5h12"/></svg>
-          <span data-rotulo>Download em preparação</span>
-        </a>
-        <span class="detalhe-download" data-detalhe>Versão 1.7.0 · Windows 64 bits · arquivo .zip</span>
+        <div class="botoes-download">
+          <a class="baixar" data-baixar="atual" data-sistema="win" href="#versoes" aria-disabled="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.8 10 13.2l4.5-4.4M4 16.5h12"/></svg>
+            <span data-rotulo>Download em preparação</span>
+          </a>
+          <a class="baixar baixar-mac" data-baixar="atual" data-sistema="mac" href="#versoes" aria-disabled="true" hidden>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.8 10 13.2l4.5-4.4M4 16.5h12"/></svg>
+            <span data-rotulo>Baixar para Mac</span>
+          </a>
+        </div>
+        <span class="detalhe-download" data-detalhe>Windows 64 bits (zip) · Mac Intel e Apple Silicon (dmg)</span>
       </div>
       <div class="links-topo">
         <a href="#instalar">Como instalar</a>
@@ -156,11 +170,11 @@ footer .largura{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10
         <div class="recurso novo"><h3>Criar evento</h3><p>O botão + ou Ctrl+Alt+N, de qualquer lugar, abre um formulário: título, data, horário, calendário e descrição.</p></div>
         <div class="recurso novo"><h3>Excluir evento</h3><p>Lixeira no cartão, sempre com confirmação. Num evento que se repete, só aquela ocorrência sai.</p></div>
         <div class="recurso novo"><h3>Tarefas completas</h3><p>Crie, edite (título, notas, data) e exclua tarefas do Google Tasks. Conclua com um clique no círculo.</p></div>
-        <div class="recurso"><h3>Lembretes</h3><p>O sininho de cada evento avisa 5, 10, 15, 30 min, 1 h antes ou no tempo que você quiser, com notificação do Windows.</p></div>
+        <div class="recurso"><h3>Lembretes</h3><p>O sininho de cada evento avisa 5, 10, 15, 30 min, 1 h antes ou no tempo que você quiser, com notificação do sistema.</p></div>
         <div class="recurso"><h3>Sempre à mão</h3><p>Fixe na frente de todas as janelas ou deixe na área de trabalho. Arraste para onde quiser: ele lembra a posição.</p></div>
-        <div class="recurso"><h3>Liga sozinho</h3><p>Fica na bandeja do sistema, inicia com o Windows e se atualiza a cada 3 minutos e quando o PC volta da suspensão.</p></div>
+        <div class="recurso"><h3>Liga sozinho</h3><p>Fica na bandeja do Windows ou na barra de menus do Mac, abre sozinho ao ligar o computador e se atualiza a cada 3 minutos e quando ele volta da suspensão.</p></div>
         <div class="recurso"><h3>Abre o Google quando precisa</h3><p>Clique num compromisso para abri-lo no Google Agenda. Na edição de uma tarefa, há o atalho para o Google Tasks.</p></div>
-        <div class="recurso"><h3>Português e inglês</h3><p>Segue o idioma do Windows, e dá para trocar no menu da bandeja.</p></div>
+        <div class="recurso"><h3>Português e inglês</h3><p>Segue o idioma do sistema, e dá para trocar no menu do ícone.</p></div>
         <div class="recurso"><h3>Privado</h3><p>Sem servidor, sem rastreamento. Suas chaves e seu login ficam criptografados no seu PC.</p></div>
       </div>
     </div>
@@ -173,8 +187,9 @@ footer .largura{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10
       <ol class="passos">
         <li>
           <h3>Baixar e abrir</h3>
-          <p>Baixe o zip, clique com o botão direito › <strong>Extrair tudo…</strong> e escolha uma pasta fixa, como <code>C:\Apps</code>. Abra <strong>Agenda Glass.exe</strong>.</p>
-          <p>Se o Windows avisar que protegeu o computador, clique em <strong>Mais informações › Executar assim mesmo</strong>. O app não tem assinatura digital paga.</p>
+          <p><strong>Windows:</strong> baixe o zip, clique com o botão direito › <strong>Extrair tudo…</strong> e escolha uma pasta fixa, como <code>C:\Apps</code>. Abra <strong>Agenda Glass.exe</strong>. Se o Windows avisar que protegeu o computador, clique em <strong>Mais informações › Executar assim mesmo</strong>.</p>
+          <p><strong>Mac:</strong> abra o .dmg e arraste o Agenda Glass para <strong>Aplicativos</strong>. Na primeira vez, o macOS bloqueia: abra <strong>Ajustes do Sistema › Privacidade e Segurança</strong> e clique em <strong>Abrir Mesmo Assim</strong>. O ícone aparece na barra de menus, lá em cima.</p>
+          <p>Esses avisos aparecem porque o app não tem assinatura digital paga. Só na primeira vez.</p>
         </li>
         <li>
           <h3>Criar suas chaves no Google</h3>
@@ -186,7 +201,7 @@ footer .largura{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10
           <p>O navegador abre para você entrar na sua conta Google. Deixe todas as caixas marcadas e clique em <strong>Continuar</strong>. Pronto: seus compromissos aparecem em segundos.</p>
         </li>
       </ol>
-      <p class="nota">O passo a passo detalhado, com as respostas para os erros mais comuns, está no <a href="guia.html">guia completo</a>, que também vem dentro do zip (LEIA-ME.html).</p>
+      <p class="nota">O passo a passo detalhado, com as respostas para os erros mais comuns, está no <a href="guia.html">guia completo</a>, que também vem dentro do zip do Windows (LEIA-ME.html).</p>
     </div>
   </section>
 
@@ -217,29 +232,28 @@ footer .largura{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10
 
 <script>
 {
-  // Liga os botões de download aos arquivos listados em downloads.json
-  // ({ "1.7.0": { "url": "...", "mb": 117 }, ... }). Sem o arquivo, ficam "em preparação".
+  // Liga os botões de download aos arquivos listados em downloads.json:
+  // { "1.8.0": { "url": "...zip", "mb": 117, "mac": { "url": "...dmg", "mb": 210 } }, ... }
+  // Sem o arquivo, ficam "em preparação". Botões do Mac só aparecem quando há .dmg.
   const atual = document.documentElement.dataset.atual;
-  const ativar = (el, info, rotulo) => {
-    el.href = info.url;
-    el.removeAttribute('aria-disabled');
-    const r = el.querySelector('[data-rotulo]');
-    if (r) r.textContent = rotulo;
-  };
+  const ehMac = /Mac/i.test(navigator.platform || navigator.userAgent);
+  if (ehMac) document.documentElement.classList.add('usa-mac');
   fetch('downloads.json', { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : {}))
     .catch(() => ({}))
     .then((lista) => {
       for (const el of document.querySelectorAll('[data-baixar]')) {
         const versao = el.dataset.baixar === 'atual' ? atual : el.dataset.baixar;
-        const info = lista[versao];
+        const mac = el.dataset.sistema === 'mac';
+        const info = mac ? (lista[versao] || {}).mac : lista[versao];
         if (!info || typeof info.url !== 'string' || !info.url.startsWith('https://')) continue;
         const mb = Number(info.mb) ? ` · ${Math.round(Number(info.mb))} MB` : '';
-        ativar(el, info, el.classList.contains('baixar') ? `Baixar a versão ${versao}` : `Baixar ${versao}${mb}`);
-        if (el.classList.contains('baixar')) {
-          const d = document.querySelector('[data-detalhe]');
-          if (d) d.textContent = `Windows 64 bits · zip${mb}`;
-        }
+        const nome = mac ? 'Mac' : 'Windows';
+        el.href = info.url;
+        el.hidden = false;
+        el.removeAttribute('aria-disabled');
+        const r = el.querySelector('[data-rotulo]');
+        if (r) r.textContent = el.classList.contains('baixar') ? `Baixar para ${nome}` : `${nome}${mb}`;
       }
     });
 }
